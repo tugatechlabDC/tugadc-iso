@@ -2,6 +2,10 @@
 # Corre dentro do sistema da ISO, depois de instalados os pacotes
 set -e
 
+echo "TUGADC: nome do sistema"
+# o live-build escreve um /etc/os-release proprio; volta-se a ligar ao do pacote
+ln -sf ../usr/lib/os-release /etc/os-release
+
 echo "TUGADC: idiomas"
 for l in pt_PT en_US en_GB es_ES fr_FR de_DE it_IT; do
     sed -i "s/^# *\($l.UTF-8 UTF-8\)/\1/" /etc/locale.gen
