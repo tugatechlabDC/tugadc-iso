@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+if [ "$1" = purge ]; then
+    rm -rf /var/lib/tugadc-visual
+fi
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    rm -f /usr/share/sddm/themes/tugadc/theme.conf.user
+    rmdir /usr/share/sddm/themes/tugadc 2>/dev/null || true
+fi
+exit 0

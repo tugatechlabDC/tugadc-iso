@@ -1,0 +1,9 @@
+[KDE]
+LookAndFeelPackage=org.tugadc.escuro
+
+[General]
+ColorScheme=TUGADCEscuro
+BrowserApplication=firefox-esr.desktop
+
+[Icons]
+Theme=breeze-dark

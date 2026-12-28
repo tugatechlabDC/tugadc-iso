@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] || [ "$1" = abort-install ]; then
+    if [ -e /usr/lib/os-release.debian ]; then
+        mv -f /usr/lib/os-release.debian /usr/lib/os-release
+    fi
+    dpkg-divert --package tugadc-definicoes --no-rename --quiet --remove /usr/lib/os-release
+fi
+exit 0

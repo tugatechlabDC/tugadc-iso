@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+# guarda o os-release do Debian, para as atualizacoes do base-files nao apagarem o da TUGADC
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    if [ ! -e /usr/lib/os-release.debian ]; then
+        cp -p /usr/lib/os-release /usr/lib/os-release.debian
+    fi
+    dpkg-divert --package tugadc-definicoes --no-rename --quiet \
+        --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+fi
+exit 0

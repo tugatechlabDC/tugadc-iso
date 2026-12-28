@@ -1,0 +1,12 @@
+PRETTY_NAME="TUGADC 0.1"
+NAME="TUGADC"
+VERSION_ID="0.1"
+VERSION="0.1 (teste)"
+VERSION_CODENAME=forky
+DEBIAN_CODENAME=forky
+ID=tugadc
+ID_LIKE=debian
+LOGO=tugadc-logotipo
+HOME_URL="https://github.com/tugatechlabDC/tugadc-iso"
+SUPPORT_URL="https://github.com/tugatechlabDC/tugadc-iso/issues"
+BUG_REPORT_URL="https://github.com/tugatechlabDC/tugadc-iso/issues"

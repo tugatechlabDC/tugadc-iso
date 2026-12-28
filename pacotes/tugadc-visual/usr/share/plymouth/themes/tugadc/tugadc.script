@@ -1,0 +1,150 @@
+// TUGADC - Plymouth
+Window.SetBackgroundTopColor(0.035, 0.031, 0.027);
+Window.SetBackgroundBottomColor(0.035, 0.031, 0.027);
+
+ecra.l = Window.GetWidth();
+ecra.a = Window.GetHeight();
+ecra.x = Window.GetX();
+ecra.y = Window.GetY();
+esc = ecra.a / 1080;
+if (esc < 0.6) esc = 0.6;
+
+fun carregar(nome, largura, altura) {
+    return Image(nome).Scale(Math.Int(largura * esc), Math.Int(altura * esc));
+}
+
+LADO = 320;
+meio.x = ecra.x + ecra.l / 2;
+topo = ecra.y + ecra.a * 0.40 - LADO * esc / 2;
+
+simbolo.img = carregar("simbolo.png", LADO, LADO);
+simbolo.sp = Sprite(simbolo.img);
+simbolo.sp.SetPosition(meio.x - simbolo.img.GetWidth() / 2, topo, 10);
+
+// a esfera ocupa 104/200 do simbolo, a partir de 48/200
+QUADROS = 36;
+for (i = 0; i < QUADROS; i++)
+    esfera[i] = carregar("esfera-" + i + ".png", LADO * 0.52, LADO * 0.52);
+esferaSp = Sprite(esfera[0]);
+esferaSp.SetPosition(simbolo.sp.GetX() + LADO * esc * 0.24, topo + LADO * esc * 0.24, 11);
+
+nome.img = carregar("nome.png", 290, 290 * Image("nome.png").GetHeight() / Image("nome.png").GetWidth());
+nome.sp = Sprite(nome.img);
+nome.sp.SetPosition(meio.x - nome.img.GetWidth() / 2, topo + (LADO + 40) * esc, 10);
+
+// barra de progresso (so no arranque e em atualizacoes)
+base = topo + (LADO + 136) * esc;
+fundo.img = carregar("barra-fundo.png", 340, 4);
+fundo.sp = Sprite(fundo.img);
+fundo.sp.SetPosition(meio.x - fundo.img.GetWidth() / 2, base, 10);
+barra.orig = carregar("barra.png", 340, 4);
+barra.sp = Sprite();
+barra.sp.SetPosition(meio.x - fundo.img.GetWidth() / 2, base, 11);
+alvo = 0;
+atual = 0;
+modo = Plymouth.GetMode();
+if (modo == "shutdown" || modo == "reboot") fundo.sp.SetOpacity(0);
+
+fun desenharBarra(v) {
+    l = Math.Int(barra.orig.GetWidth() * v);
+    if (l >= 2) barra.sp.SetImage(barra.orig.Scale(l, barra.orig.GetHeight()));
+}
+
+tique = 0;
+fun atualizar() {
+    global.tique++;
+    esferaSp.SetImage(esfera[Math.Int(global.tique / 2) % QUADROS]);
+    if (global.alvo > global.atual) {
+        global.atual += (global.alvo - global.atual) * 0.08;
+        desenharBarra(global.atual);
+    }
+}
+Plymouth.SetRefreshFunction(atualizar);
+
+fun progresso(duracao, p) {
+    if (modo != "shutdown" && modo != "reboot") {
+        if (p > 1) p = 1;
+        if (p > global.alvo) global.alvo = p;
+    }
+}
+Plymouth.SetBootProgressFunction(progresso);
+
+fun atualizacao(p) {
+    global.alvo = p / 100;
+    fundo.sp.SetOpacity(1);
+}
+Plymouth.SetSystemUpdateFunction(atualizacao);
+
+// palavra-passe do disco cifrado e perguntas
+pedido.sp = Sprite();
+campo.img = carregar("campo.png", 380, 48);
+campo.sp = Sprite(campo.img);
+campo.sp.SetPosition(meio.x - campo.img.GetWidth() / 2, base + 36 * esc, 20);
+campo.sp.SetOpacity(0);
+ponto.img = carregar("ponto.png", 12, 12);
+resposta.sp = Sprite();
+MAX = 18;
+for (i = 0; i < MAX; i++) {
+    pontos[i] = Sprite(ponto.img);
+    pontos[i].SetPosition(campo.sp.GetX() + (18 + i * 19) * esc, base + 54 * esc, 21);
+    pontos[i].SetOpacity(0);
+}
+tamanhoLetra = Math.Int(13 * esc);
+if (tamanhoLetra < 10) tamanhoLetra = 10;
+letra = "Exo 2 " + tamanhoLetra;
+
+fun mostrarPedido(texto) {
+    pedido.img = Image.Text(texto, 0.965, 0.922, 0.816, 1, letra);
+    pedido.sp.SetImage(pedido.img);
+    pedido.sp.SetPosition(meio.x - pedido.img.GetWidth() / 2, base - 4 * esc, 20);
+    pedido.sp.SetOpacity(1);
+    campo.sp.SetOpacity(1);
+    fundo.sp.SetOpacity(0);
+    barra.sp.SetOpacity(0);
+}
+
+fun palavraPasse(texto, n) {
+    mostrarPedido(texto);
+    resposta.sp.SetOpacity(0);
+    for (i = 0; i < MAX; i++) {
+        if (i < n) pontos[i].SetOpacity(1);
+        else pontos[i].SetOpacity(0);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(palavraPasse);
+
+fun pergunta(texto, escrito) {
+    mostrarPedido(texto);
+    for (i = 0; i < MAX; i++) pontos[i].SetOpacity(0);
+    img = Image.Text(escrito, 0.965, 0.922, 0.816, 1, letra);
+    resposta.sp.SetImage(img);
+    resposta.sp.SetPosition(campo.sp.GetX() + 18 * esc, base + 60 * esc - img.GetHeight() / 2, 21);
+    resposta.sp.SetOpacity(1);
+}
+Plymouth.SetDisplayQuestionFunction(pergunta);
+
+fun normal() {
+    pedido.sp.SetOpacity(0);
+    campo.sp.SetOpacity(0);
+    resposta.sp.SetOpacity(0);
+    for (i = 0; i < MAX; i++) pontos[i].SetOpacity(0);
+    if (modo != "shutdown" && modo != "reboot") {
+        fundo.sp.SetOpacity(1);
+        barra.sp.SetOpacity(1);
+    }
+}
+Plymouth.SetDisplayNormalFunction(normal);
+
+// mensagens do sistema (ex.: verificacao do disco)
+mensagem.sp = Sprite();
+fun mostrarMensagem(texto) {
+    mensagem.img = Image.Text(texto, 0.725, 0.675, 0.561, 1, letra);
+    mensagem.sp.SetImage(mensagem.img);
+    mensagem.sp.SetPosition(meio.x - mensagem.img.GetWidth() / 2, ecra.y + ecra.a * 0.90, 20);
+    mensagem.sp.SetOpacity(1);
+}
+fun esconderMensagem(texto) {
+    mensagem.sp.SetOpacity(0);
+}
+Plymouth.SetDisplayMessageFunction(mostrarMensagem);
+Plymouth.SetHideMessageFunction(esconderMensagem);

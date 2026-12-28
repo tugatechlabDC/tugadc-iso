@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "David Caixinha"
+            }
+        ],
+        "Category": "",
+        "Description": "Tema global da TUGADC",
+        "Id": "org.tugadc.claro",
+        "License": "GPL-3.0-or-later",
+        "Name": "TUGADC Claro",
+        "Version": "1.1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

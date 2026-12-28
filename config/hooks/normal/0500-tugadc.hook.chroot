@@ -1,0 +1,41 @@
+#!/bin/sh
+# Corre dentro do sistema da ISO, depois de instalados os pacotes
+set -e
+
+echo "TUGADC: idiomas"
+for l in pt_PT en_US en_GB es_ES fr_FR de_DE it_IT; do
+    sed -i "s/^# *\($l.UTF-8 UTF-8\)/\1/" /etc/locale.gen
+done
+locale-gen
+printf 'LANG=pt_PT.UTF-8\n' > /etc/default/locale
+ln -sf /usr/share/zoneinfo/Europe/Lisbon /etc/localtime
+echo "Europe/Lisbon" > /etc/timezone
+
+echo "TUGADC: Plymouth e SDDM"
+mkdir -p /etc/initramfs-tools/conf.d
+echo 'FRAMEBUFFER=y' > /etc/initramfs-tools/conf.d/plymouth
+tugadc-visual ativar plymouth sddm
+echo "/usr/bin/sddm" > /etc/X11/default-display-manager
+
+echo "TUGADC: Flathub"
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remotes --system | grep -q flathub
+
+echo "TUGADC: Firefox por defeito"
+if [ -x /usr/bin/firefox-esr ]; then
+    update-alternatives --set x-www-browser /usr/bin/firefox-esr || true
+fi
+
+# o arranque leva o tema do Plymouth la dentro
+update-initramfs -u -k all
+
+echo "TUGADC: verificacoes"
+test -e /usr/share/plasma/look-and-feel/org.tugadc.escuro/contents/defaults
+test -e /usr/share/sddm/themes/tugadc/Main.qml
+grep -q '^ID=tugadc' /etc/os-release
+for i in /boot/initrd.img-*; do
+    if ! lsinitramfs "$i" | grep -q 'plymouth/themes/tugadc/tugadc.script'; then
+        echo "ERRO: o tema do Plymouth nao entrou em $i" >&2
+        exit 1
+    fi
+done

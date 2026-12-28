@@ -1,0 +1,10 @@
+Package: tugadc-definicoes
+Version: 0.1.0
+Architecture: all
+Maintainer: David Caixinha <david@tugadc.invalid>
+Section: kde
+Priority: optional
+Depends: tugadc-visual (>= 1.1.0)
+Description: identidade e definições por defeito da TUGADC
+ Nome do sistema, tema escuro, apps por defeito e teclado do Plasma igual ao
+ do sistema. As escolhas de cada utilizador têm sempre prioridade.

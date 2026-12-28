@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "David Caixinha" }],
+        "Category": "",
+        "Description": "Animação de entrada da TUGADC",
+        "Id": "org.tugadc.splash",
+        "License": "GPL-3.0-or-later",
+        "Name": "TUGADC",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

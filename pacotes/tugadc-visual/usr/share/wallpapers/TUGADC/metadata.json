@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "David Caixinha" }],
+        "Id": "TUGADC",
+        "License": "GPL-3.0-or-later",
+        "Name": "TUGADC"
+    }
+}

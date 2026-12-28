@@ -1,0 +1,225 @@
+#!/bin/sh
+# Ativa ou repoe o visual TUGADC: GRUB, Plymouth, SDDM e animacao de entrada
+set -eu
+
+ESTADO=/var/lib/tugadc-visual
+GRUB_ORIG=/usr/share/grub/themes/tugadc
+GRUB_DEST=/boot/grub/themes/tugadc
+GRUB_CFG=/etc/default/grub.d/zz-tugadc.cfg
+SDDM_CFG=/etc/sddm.conf.d/zz-tugadc.conf
+SDDM_USER=/usr/share/sddm/themes/tugadc/theme.conf.user
+PLY_TEMA=/usr/share/plymouth/themes/tugadc/tugadc.plymouth
+PLY_CONF=/etc/plymouth/plymouthd.conf
+
+tem() { command -v "$1" >/dev/null 2>&1; }
+diz() { printf '%s\n' "$*"; }
+aviso() { printf 'Aviso: %s\n' "$*" >&2; }
+
+ajuda() {
+    cat <<'FIM'
+Uso: sudo tugadc-visual COMANDO [PARTE...]
+
+  ativar [PARTE...]      aplica o visual TUGADC
+  repor  [PARTE...]      volta ao que estava antes
+  modo escuro|claro      escolhe o tema do ecrã de início de sessão
+  estado                 mostra o que está ativo
+
+Partes: grub plymouth sddm entrada (sem nenhuma, são todas)
+FIM
+}
+
+raiz() {
+    if [ "$(id -u)" -ne 0 ]; then
+        aviso "este comando precisa de sudo."
+        exit 1
+    fi
+    mkdir -p "$ESTADO"
+}
+
+# ---------- GRUB
+copiar_grub() {
+    mkdir -p /boot/grub/themes
+    rm -rf "$GRUB_DEST"
+    cp -r "$GRUB_ORIG" "$GRUB_DEST"
+}
+ativar_grub() {
+    if [ ! -d /boot/grub ] || ! tem update-grub; then
+        aviso "o GRUB não está instalado; parte ignorada."
+        return 0
+    fi
+    copiar_grub
+    mkdir -p /etc/default/grub.d
+    cat > "$GRUB_CFG" <<FIM
+# Criado por tugadc-visual. Para desfazer: sudo tugadc-visual repor grub
+GRUB_THEME="$GRUB_DEST/theme.txt"
+GRUB_GFXMODE="1920x1080,auto"
+GRUB_TERMINAL_OUTPUT="gfxterm"
+GRUB_TIMEOUT_STYLE="menu"
+GRUB_TIMEOUT="5"
+case " \$GRUB_CMDLINE_LINUX_DEFAULT " in
+    *" splash "*) ;;
+    *) GRUB_CMDLINE_LINUX_DEFAULT="\$GRUB_CMDLINE_LINUX_DEFAULT splash" ;;
+esac
+FIM
+    update-grub
+    diz "GRUB: ativo."
+}
+repor_grub() {
+    [ -e "$GRUB_CFG" ] || return 0
+    rm -f "$GRUB_CFG"
+    if tem update-grub; then update-grub; fi
+    rm -rf "$GRUB_DEST"
+    diz "GRUB: reposto."
+}
+
+# ---------- Plymouth
+atualizar_arranque() {
+    if tem update-initramfs; then update-initramfs -u
+    elif tem dracut; then dracut --force --regenerate-all
+    fi
+}
+ativar_plymouth() {
+    if ! tem plymouthd && [ ! -x /usr/sbin/plymouthd ]; then
+        aviso "o Plymouth não está instalado; parte ignorada."
+        return 0
+    fi
+    if [ ! -e "$ESTADO/plymouth" ]; then
+        if [ -e "$PLY_CONF" ]; then cp -p "$PLY_CONF" "$ESTADO/plymouthd.conf"; fi
+        update-alternatives --query default.plymouth 2>/dev/null \
+            | sed -n 's/^Value: //p' > "$ESTADO/plymouth"
+    fi
+    if update-alternatives --query default.plymouth >/dev/null 2>&1; then
+        # Ubuntu e derivados
+        update-alternatives --install /usr/share/plymouth/themes/default.plymouth \
+            default.plymouth "$PLY_TEMA" 50 >/dev/null
+        update-alternatives --set default.plymouth "$PLY_TEMA" >/dev/null
+        if [ -e "$PLY_CONF" ]; then
+            sed -i 's/^[[:space:]]*Theme=.*/Theme=tugadc/' "$PLY_CONF"
+        fi
+    else
+        # Debian
+        mkdir -p /etc/plymouth
+        if [ -e "$PLY_CONF" ] && grep -q '^[[:space:]]*Theme=' "$PLY_CONF"; then
+            sed -i 's/^[[:space:]]*Theme=.*/Theme=tugadc/' "$PLY_CONF"
+        elif [ -e "$PLY_CONF" ] && grep -q '^\[Daemon\]' "$PLY_CONF"; then
+            sed -i 's/^\[Daemon\].*/[Daemon]\nTheme=tugadc/' "$PLY_CONF"
+        else
+            printf '[Daemon]\nTheme=tugadc\n' >> "$PLY_CONF"
+        fi
+    fi
+    atualizar_arranque
+    diz "Plymouth: ativo."
+}
+repor_plymouth() {
+    [ -e "$ESTADO/plymouth" ] || return 0
+    anterior=$(cat "$ESTADO/plymouth")
+    if update-alternatives --query default.plymouth >/dev/null 2>&1; then
+        update-alternatives --remove default.plymouth "$PLY_TEMA" >/dev/null 2>&1 || true
+        if [ -n "$anterior" ] && [ -e "$anterior" ] && [ "$anterior" != "$PLY_TEMA" ]; then
+            update-alternatives --set default.plymouth "$anterior" >/dev/null 2>&1 || true
+        fi
+    fi
+    if [ -e "$ESTADO/plymouthd.conf" ]; then
+        cp -p "$ESTADO/plymouthd.conf" "$PLY_CONF"
+    elif [ -e "$PLY_CONF" ]; then
+        sed -i '/^Theme=tugadc$/d' "$PLY_CONF"
+    fi
+    rm -f "$ESTADO/plymouth" "$ESTADO/plymouthd.conf"
+    atualizar_arranque
+    diz "Plymouth: reposto."
+}
+
+# ---------- SDDM
+ativar_sddm() {
+    if ! tem sddm; then
+        aviso "o SDDM não está instalado; parte ignorada."
+        return 0
+    fi
+    mkdir -p /etc/sddm.conf.d
+    printf '# Criado por tugadc-visual\n[Theme]\nCurrent=tugadc\n' > "$SDDM_CFG"
+    if [ -e /etc/sddm.conf ] && grep -q '^[[:space:]]*Current=.' /etc/sddm.conf; then
+        aviso "o ficheiro /etc/sddm.conf já escolhe outro tema e tem prioridade. Apaga lá a linha Current=."
+    fi
+    if tem systemctl && systemctl is-enabled plasmalogin.service >/dev/null 2>&1; then
+        aviso "este sistema usa o Plasma Login Manager, que não aceita temas. O tema TUGADC só aparece com o SDDM ativo."
+    fi
+    diz "SDDM: ativo."
+}
+repor_sddm() {
+    [ -e "$SDDM_CFG" ] || return 0
+    rm -f "$SDDM_CFG"
+    diz "SDDM: reposto."
+}
+
+# ---------- Animacao de entrada (definicao de cada utilizador)
+como() { runuser -u "$SUDO_USER" -- env HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)" "$@"; }
+pode_entrada() {
+    if [ -z "${SUDO_USER:-}" ] || [ "${SUDO_USER:-}" = root ] || ! tem kwriteconfig6; then
+        return 1
+    fi
+}
+ativar_entrada() {
+    if ! pode_entrada; then
+        aviso "escolhe a animação TUGADC em Definições do Sistema, no ecrã de carregamento."
+        return 0
+    fi
+    if [ ! -e "$ESTADO/entrada-$SUDO_USER" ]; then
+        como kreadconfig6 --file ksplashrc --group KSplash --key Theme > "$ESTADO/entrada-$SUDO_USER" || true
+        como kreadconfig6 --file ksplashrc --group KSplash --key Engine >> "$ESTADO/entrada-$SUDO_USER" || true
+    fi
+    como kwriteconfig6 --file ksplashrc --group KSplash --key Theme org.tugadc.splash
+    como kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
+    diz "Animação de entrada: ativa para $SUDO_USER."
+}
+repor_entrada() {
+    pode_entrada || return 0
+    [ -e "$ESTADO/entrada-$SUDO_USER" ] || return 0
+    tema=$(sed -n 1p "$ESTADO/entrada-$SUDO_USER")
+    motor=$(sed -n 2p "$ESTADO/entrada-$SUDO_USER")
+    if [ -n "$tema" ]; then como kwriteconfig6 --file ksplashrc --group KSplash --key Theme "$tema"
+    else como kwriteconfig6 --file ksplashrc --group KSplash --key Theme --delete; fi
+    if [ -n "$motor" ]; then como kwriteconfig6 --file ksplashrc --group KSplash --key Engine "$motor"
+    else como kwriteconfig6 --file ksplashrc --group KSplash --key Engine --delete; fi
+    rm -f "$ESTADO/entrada-$SUDO_USER"
+    diz "Animação de entrada: reposta para $SUDO_USER."
+}
+
+estado() {
+    s() { if [ -e "$2" ]; then diz "$1: ativo"; else diz "$1: não ativo"; fi; }
+    s "GRUB" "$GRUB_CFG"
+    s "Plymouth" "$ESTADO/plymouth"
+    s "SDDM" "$SDDM_CFG"
+    s "Animação de entrada" "$ESTADO/entrada-${SUDO_USER:-$(id -un)}"
+}
+
+modo() {
+    case "${1:-}" in
+        escuro|claro)
+            printf '[General]\nmodo=%s\n' "$1" > "$SDDM_USER"
+            diz "Ecrã de início de sessão em modo $1." ;;
+        *) ajuda; exit 1 ;;
+    esac
+}
+
+cmd=${1:-}
+[ $# -gt 0 ] && shift
+case "$cmd" in
+    ativar|repor)
+        raiz
+        [ $# -gt 0 ] || set -- plymouth sddm entrada grub
+        for p in "$@"; do
+            case "$p" in
+                grub|plymouth|sddm|entrada) ;;
+                *) aviso "parte desconhecida: $p"; exit 1 ;;
+            esac
+        done
+        for p in "$@"; do "${cmd}_$p"; done ;;
+    renovar) # usado pelo pacote ao atualizar
+        raiz
+        if [ -e "$GRUB_CFG" ]; then copiar_grub; fi
+        if [ -e "$ESTADO/plymouth" ]; then atualizar_arranque; fi ;;
+    modo) raiz; modo "$@" ;;
+    estado) estado ;;
+    -h|--help|ajuda) ajuda ;;
+    *) ajuda; exit 1 ;;
+esac

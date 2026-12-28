@@ -1,0 +1,52 @@
+# TUGADC - tema GRUB
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#090807"
+terminal-font: "DejaVu Sans Mono Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ image { left = 50%-80 top = 7% width = 160 height = 160 file = "logo.png" }
++ image { left = 50%-130 top = 7%+178 width = 260 height = 45 file = "nome.png" }
+
++ boot_menu {
+  left = 50%-330
+  top = 38%
+  width = 660
+  height = 34%
+  item_font = "Exo 2 SemiBold Regular 18"
+  item_color = "#F6EBD0"
+  selected_item_font = "Exo 2 SemiBold Regular 18"
+  selected_item_color = "#FFE9A8"
+  icon_width = 28
+  icon_height = 28
+  item_icon_space = 16
+  item_height = 36
+  item_padding = 8
+  item_spacing = 18
+  selected_item_pixmap_style = "sel_*.png"
+  scrollbar = true
+  scrollbar_width = 8
+  scrollbar_thumb = "barra_*.png"
+  scrollbar_frame = "bar_*.png"
+}
+
+# (o GRUB desenha por cima o que vem primeiro)
++ label { id = "__timeout__" left = 50%-36 top = 76%+26 width = 72 height = 20 align = "center" font = "Exo 2 SemiBold Regular 18" color = "#F6EBD0" text = "%d" }
++ circular_progress {
+  id = "__timeout__"
+  left = 50%-36
+  top = 76%
+  width = 72
+  height = 72
+  center_bitmap = "anel.png"
+  tick_bitmap = "marca.png"
+  num_ticks = 24
+  ticks_disappear = true
+  start_angle = -64
+}
++ label { left = 0 top = 94% width = 100% height = 24 align = "center" font = "Exo 2 Regular 16" color = "#B9AC8F" text = "@KEYMAP_SHORT@" }

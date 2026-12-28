@@ -1,0 +1,18 @@
+[SddmGreeterTheme]
+Name=TUGADC
+Name[pt]=TUGADC
+Description=TUGADC login screen
+Description[pt]=Ecrã de início de sessão TUGADC
+Author=David Caixinha
+Copyright=(c) 2026 David Caixinha
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0.0
+Website=
+Screenshot=previa.jpg
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=
+Theme-Id=tugadc
+Theme-API=2.0
+QtVersion=6
