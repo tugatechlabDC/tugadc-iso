@@ -30,12 +30,21 @@ fi
 update-initramfs -u -k all
 
 echo "TUGADC: verificacoes"
-test -e /usr/share/plasma/look-and-feel/org.tugadc.escuro/contents/defaults
-test -e /usr/share/sddm/themes/tugadc/Main.qml
-grep -q '^ID=tugadc' /etc/os-release
+falha() { echo "ERRO: $*" >&2; exit 1; }
+for f in /usr/share/plasma/look-and-feel/org.tugadc.escuro/contents/defaults \
+    /usr/share/sddm/themes/tugadc/Main.qml; do
+    [ -e "$f" ] || falha "falta $f"
+done
+if ! grep -q '^ID=tugadc' /etc/os-release; then
+    ls -la /etc/os-release /usr/lib/os-release* >&2
+    cat /etc/os-release >&2
+    falha "o nome do sistema nao e TUGADC"
+fi
 for i in /boot/initrd.img-*; do
-    if ! lsinitramfs "$i" | grep -q 'plymouth/themes/tugadc/tugadc.script'; then
-        echo "ERRO: o tema do Plymouth nao entrou em $i" >&2
-        exit 1
+    lsinitramfs "$i" > /tmp/lista-initrd || falha "nao foi possivel ler $i"
+    if ! grep -q 'plymouth/themes/tugadc/tugadc.script' /tmp/lista-initrd; then
+        grep plymouth /tmp/lista-initrd >&2 || true
+        falha "o tema do Plymouth nao entrou em $i"
     fi
+    rm -f /tmp/lista-initrd
 done
