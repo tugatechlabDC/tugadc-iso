@@ -26,10 +26,13 @@ cmd('stty -echo cols 200; export TERM=dumb PS1=')
 envia('dentro.sh',SCR)
 if modo!='base':
     envia('ajustes.sh',open('ajustes.sh').read());print(cmd('sh /run/ajustes.sh '+modo,60));print(cmd('systemctl isolate graphical.target --no-block'))
-for alvo in range(60,781,60):
+envia('det.sh',open('detalhe.sh').read())
+for alvo in (range(120,1561,240) if modo=='longa' else (60,240,420,540)):
     while True:
         r=cmd('p=$(pgrep -o plasmashell); [ -n "$p" ] && ps -o etimes= -p $p',10);n=re.findall(r'^\s*(\d+)\s*$',r,re.M)
-        if (n and int(n[0])>=alvo) or time.time()-t0>1100:break
+        if (n and int(n[0])>=alvo) or time.time()-t0>(1900 if modo=='longa' else 1100):break
         time.sleep(3)
     print(re.findall(r'R .*',cmd('bash /run/dentro.sh',30)),flush=True)
+    if modo=='longa':print(cmd('bash /run/det.sh',90),flush=True)
+print(cmd('bash /run/det.sh',90))
 print(cmd('p=$(pgrep -o plasmashell); grep -c . /proc/$p/maps; ls /proc/$p/fd | wc -l; ps -L -o comm=,time= -p $p | sort -k2 | tail -8; grep -A3 -m1 "heap" /proc/$p/smaps; journalctl -b --no-pager _COMM=plasmashell | tail -40',60))
