@@ -4,7 +4,8 @@ permissions: { contents: write, actions: read }
 jobs:
   medir:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { modo: [semlaetum, semchat, semmike, semtray, semrelogio, semnenhum, stock] } }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -13,9 +14,9 @@ jobs:
           sudo chmod 666 /dev/kvm
           gh run download 52428819040 -R ${{ github.repository }} -n tugadc-iso -D iso
         env: { GH_TOKEN: "${{ github.token }}" }
-      - run: for m in $(cat modos); do bash correr.sh $m; done
+      - run: bash correr.sh ${{ matrix.modo }}
       - if: always()
         run: |
-          mkdir r; cp m/* r/; cd r; git init -q -b medidas
+          mkdir r; cp m/* r/; cd r; git init -q -b med-${{ matrix.modo }}
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .; git commit -qm medidas; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" medidas
+          git add .; git commit -qm medidas; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" med-${{ matrix.modo }}
