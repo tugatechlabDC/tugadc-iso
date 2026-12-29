@@ -1,0 +1,42 @@
+
+tirado local.laetum
+FIM1798563003042
+
+FIM1798563003159
+
+['R      60s plasmashell=364 anon=263 cpu=329t kwin=1t usado=1029']
+['R     121s plasmashell=368 anon=267 cpu=335t kwin=1t usado=1051']
+['R     181s plasmashell=388 anon=287 cpu=340t kwin=1t usado=1072']
+['R     241s plasmashell=435 anon=334 cpu=344t kwin=1t usado=1120']
+['R     302s plasmashell=512 anon=403 cpu=354t kwin=1t usado=1226']
+['R     362s plasmashell=546 anon=437 cpu=359t kwin=1t usado=1231']
+['R     422s plasmashell=546 anon=437 cpu=364t kwin=1t usado=1234']
+['R     482s plasmashell=546 anon=437 cpu=369t kwin=1t usado=1234']
+['R     540s plasmashell=546 anon=437 cpu=374t kwin=1t usado=1233']
+['R     600s plasmashell=546 anon=437 cpu=378t kwin=1t usado=1231']
+['R     660s plasmashell=546 anon=437 cpu=384t kwin=1t usado=1231']
+['R     720s plasmashell=546 anon=437 cpu=389t kwin=1t usado=1231']
+['R     781s plasmashell=546 anon=437 cpu=393t kwin=1t usado=1233']
+
+3146
+57
+KCupsConnection 00:00:00
+QDBusConnection 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+WaylandEventThr 00:00:00
+WaylandEventThr 00:00:00
+560f60d05000-560f6875e000 rw-p 00000000 00:00 0                          [heap]
+Size:             125284 kB
+KernelPageSize:        4 kB
+MMUPageSize:           4 kB
+Dec 29 16:50:06 debian plasmashell[1616]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 16:50:06 debian plasmashell[1616]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 16:50:06 debian plasmashell[1616]: qt.qml.propertyCache.append: Member visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier
+Dec 29 16:50:06 debian plasmashell[1616]: Connecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)
+Dec 29 16:50:07 debian plasmashell[1616]: kde.plasmashell: Activity added twice "fa5a0ac7-e6d7-4840-98d6-17c096cee9f1"
+Dec 29 16:50:07 debian plasmashell[1616]: qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+Dec 29 16:50:11 debian plasmashell[1616]: org.kde.applets.brightness: error connecting to kameleon via dbus: "No such object path '/modules/kameleon'"
+FIM1798563786977
