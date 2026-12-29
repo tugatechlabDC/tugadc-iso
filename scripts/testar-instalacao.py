@@ -20,12 +20,12 @@ def verifica(nome, ok, extra=''):
     if not ok: falhas.append(nome)
 
 class Maquina:
-    def __init__(s, cd):
+    def __init__(s, cd, descartar=False):
         for f in ('qmp', 'serie'):
             if os.path.exists(f'{T}/{f}'): os.remove(f'{T}/{f}')
         a = ['qemu-system-x86_64', '-machine', 'q35' + (',smm=on' if UEFI else ''), '-accel', 'kvm', '-cpu', 'host', '-smp', '4', '-m', '8192',
              '-vga', 'none', '-device', 'VGA,vgamem_mb=64,xres=1920,yres=1080', '-display', 'none', '-nic', 'user,model=virtio-net-pci',
-             '-device', 'qemu-xhci', '-device', 'usb-tablet', '-drive', f'file={disco},format=raw,if=virtio,cache=unsafe',
+             '-device', 'qemu-xhci', '-device', 'usb-tablet', '-drive', f'file={disco},format=raw,if=virtio,cache=unsafe' + (',snapshot=on' if descartar else ''),
              '-qmp', f'unix:{T}/qmp,server,nowait', '-serial', f'unix:{T}/serie,server,nowait']
         if UEFI:
             a += ['-global', 'driver=cfi.pflash01,property=secure,value=on',
@@ -105,15 +105,22 @@ def prepara():
     prepara.soma = corre('md5sum', T + '/m/Users/David/foto.bin').split()[0]
     corre('umount', T + '/m'); corre('losetup', '-d', l)
 
-def abre_consola_de_testes():
-    """acrescenta uma consola na porta série ao arranque do sistema instalado, para o verificar"""
+def abre_disco():
     l = corre('losetup', '-Pf', '--show', disco).strip(); time.sleep(1.5); os.makedirs(T + '/m', exist_ok=True)
-    cam = None
     if cenario == 'cifrado':
         p = [x for x in sorted(glob.glob(l + 'p*')) if sp.run(['cryptsetup', 'isLuks', x]).returncode == 0][0]
         corre('cryptsetup', 'open', p, 'teste', input=FRASE); dev, op = '/dev/mapper/teste', 'defaults'
     else:
         dev = [x.split()[0].split(':')[0] for x in corre('blkid', *sorted(glob.glob(l + 'p*'))).splitlines() if 'TYPE="btrfs"' in x][0]; op = 'subvol=/@'
+    return l, dev, op
+
+def fecha_disco(l):
+    if cenario == 'cifrado': corre('cryptsetup', 'close', 'teste')
+    corre('losetup', '-d', l)
+
+def abre_consola_de_testes():
+    """acrescenta uma consola na porta série ao arranque do sistema instalado, para o verificar"""
+    l, dev, op = abre_disco()
     corre('mount', '-o', op, dev, T + '/m')
     g = T + '/m/boot/grub/grub.cfg'; s = open(g).read()
     shutil.copy(g, f'{pasta}/{cenario}-grub.cfg'); shutil.copy(T + '/m/etc/fstab', f'{pasta}/{cenario}-fstab.txt')
@@ -182,25 +189,41 @@ def arranca(nome):
     verifica(nome + ': ambiente aberto', m.espera('pgrep plasmashell >/dev/null', 60)); time.sleep(25); m.foto(nome + '-3-ambiente')
     return m
 
-def reinicios(n):
-    """arranca várias vezes: apanha falhas que só acontecem de vez em quando"""
-    maus = 0
+def primeiros(n, com):
+    """repete n vezes o primeiro arranque depois de instalar, sem gravar nada no disco"""
+    maus = acudiu = marca = 0
     for i in range(n):
-        m = Maquina(False)
-        if cenario == 'cifrado': time.sleep(10); m.escreve(FRASE); m.tecla('ret'); time.sleep(6)
-        ok = m.consola(120) and m.espera('pgrep -f sddm-greeter >/dev/null', 40)
-        diz(f'reinício {i + 1}:', 'ok' if ok else 'SEM ECRÃ DE ENTRADA')
-        if not ok:
-            maus += 1; m.foto(f'60-reinicio-{i + 1}')
-            if maus <= 2: diagnostico(m, 'reinicio')
-        elif i == 0: diagnostico(m, 'bom')
-        m.cmd('sync; systemctl poweroff', 5); time.sleep(8); m.fim()
-    verifica(f'{n} reinícios seguidos com ecrã de entrada', maus == 0, f'{maus} falhas')
+        m = Maquina(False, True)
+        if cenario == 'cifrado': time.sleep(10); m.escreve(FRASE); m.tecla('ret'); time.sleep(14 + i % 4)
+        else: time.sleep(9 + i % 3)
+        m.tecla('ret'); time.sleep(16 if UEFI else 5)
+        ok = m.consola(120)
+        r = m.cmd('for i in $(seq 60); do pgrep -f sddm-greeter && break; sleep 1; done; echo; systemctl show -p ExecMainStatus plymouth-quit; journalctl -b --no-pager -u tugadc-entrada -u sddm -o cat | grep -E "nao (abriu|terminou)"; pgrep -af "sddm-greeter|Xorg"', 90) if ok else ''
+        ok = 'sddm-greeter-qt6 --' in r; maus += not ok; acudiu += 'nao abriu' in r; marca += 'ExecMainStatus=2' in r
+        diz(f'primeiro arranque {"com" if com else "sem"} correção, {i + 1}:', 'ok' if ok else 'SEM ECRÃ DE ENTRADA', '(marca do Plymouth)' if 'ExecMainStatus=2' in r else '', '(a vigia teve de reabrir)' if 'nao abriu' in r else '')
+        if not ok: m.foto(f'60-{"com" if com else "sem"}-{i + 1}')
+        m.fim()
+    diz(f'### {"COM" if com else "SEM"} CORREÇÃO: {maus} falhas em {n}; marca do Plymouth {marca}; a vigia atuou {acudiu}')
+    return maus
+
+def poe_correcao(por):
+    l, dev, op = abre_disco(); corre('mount', '-o', op, dev, T + '/m'); o = 'pacotes/tugadc-definicoes/usr/lib/'; d = T + '/m/usr/lib/'
+    for f in ('systemd/system/sddm.service.d/10-tugadc.conf', 'systemd/system/tugadc-entrada.service', 'tugadc/espera-plymouth', 'tugadc/vigia-entrada'):
+        if por: os.makedirs(os.path.dirname(d + f), exist_ok=True); shutil.copy(o + f, d + f)
+        elif os.path.exists(d + f): os.remove(d + f)
+    w = d + 'systemd/system/graphical.target.wants/tugadc-entrada.service'
+    if os.path.lexists(w): os.remove(w)
+    if por: os.makedirs(os.path.dirname(w), exist_ok=True); os.symlink('../tugadc-entrada.service', w)
+    corre('umount', T + '/m'); fecha_disco(l)
 
 def main():
     prepara(); instala()
     try: abre_consola_de_testes()
     except Exception as e: verifica('sistema instalado no disco', False, str(e) + str(getattr(e, 'output', ''))); return
+    n = int(os.environ.get('REINICIOS') or 0)
+    if n and os.environ.get('COMPARAR') == 'sim':
+        poe_correcao(False); primeiros(n, False); poe_correcao(True)
+    if n: verifica(f'{n} primeiros arranques com ecrã de entrada', primeiros(n, True) == 0)
     m = arranca('20-primeiro')
     r = m.cmd('. /etc/os-release; echo $PRETTY_NAME; findmnt -no FSTYPE,SOURCE /; systemctl is-system-running --wait; systemctl --failed --no-legend --plain; dpkg -l | grep -E "live-|calamares|tugadc|grub-" | cut -c1-70; mokutil --sb-state 2>/dev/null; cat /etc/default/keyboard | grep LAYOUT; cat /etc/default/locale; cat /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null | head; swapon', 120); diz(r)
     verifica('nome do sistema', 'TUGADC' in r); verifica('sem serviços a falhar', '.service' not in r.split('dpkg')[0].split('\nii')[0]); verifica('instalador retirado', 'calamares' not in r and 'live-boot' not in r)
@@ -236,7 +259,6 @@ def main():
         diz(m.cmd('free -m; tugadc-pontos lista; efibootmgr 2>/dev/null; lsblk -f')); m.foto('25-fim')
     m.cmd('sync; systemctl poweroff', 5); time.sleep(12)
     open(f'{pasta}/{cenario}-serie.txt', 'w').write(m.log); m.fim()
-    reinicios(int(os.environ.get('REINICIOS') or 0))
 
 try: main()
 finally:

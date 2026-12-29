@@ -1,0 +1,8 @@
+[Unit]
+Description=Confirmar que o ecrã de entrada abriu
+After=sddm.service
+ConditionPathExists=/usr/bin/sddm
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/tugadc/vigia-entrada

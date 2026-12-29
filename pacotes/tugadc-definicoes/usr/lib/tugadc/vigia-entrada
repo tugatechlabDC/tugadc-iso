@@ -1,0 +1,13 @@
+#!/bin/sh
+# Confirma que o ecra de entrada (ou a sessao) abriu; se nao, volta a abri-lo.
+for espera in 12 25; do
+    n=0
+    while [ $n -lt $espera ]; do
+        if pgrep -x sddm-helper >/dev/null; then exit 0; fi
+        systemctl is-active -q sddm.service || [ $n -lt 5 ] || exit 0
+        n=$((n + 1)); sleep 1
+    done
+    echo "o ecra de entrada nao abriu em $espera s: a reiniciar o sddm"
+    systemctl restart sddm.service
+done
+exit 0

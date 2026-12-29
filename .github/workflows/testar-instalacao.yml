@@ -15,9 +15,14 @@ on:
         default: ""
 
       reinicios:
-        description: "Quantas vezes reiniciar no fim, a confirmar o ecrã de entrada"
+        description: "Quantas vezes repetir o primeiro arranque"
         required: false
         default: "3"
+
+      comparar:
+        description: "sim = testar também sem a correção do ecrã de entrada"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -45,7 +50,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq --no-install-recommends qemu-system-x86 ovmf imagemagick ntfs-3g dosfstools cryptsetup-bin btrfs-progs
-          sudo env REINICIOS="${{ inputs.reinicios }}" python3 -u scripts/testar-instalacao.py "$(ls iso/*.iso)" ${{ matrix.cenario }} fotografias 2>&1 | tee registo-${{ matrix.cenario }}.txt
+          sudo env COMPARAR="${{ inputs.comparar }}" REINICIOS="${{ inputs.reinicios }}" python3 -u scripts/testar-instalacao.py "$(ls iso/*.iso)" ${{ matrix.cenario }} fotografias 2>&1 | tee registo-${{ matrix.cenario }}.txt
           exit "${PIPESTATUS[0]}"
       - if: always()
         run: cp registo-*.txt fotografias/ || true
