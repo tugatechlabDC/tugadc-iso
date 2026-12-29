@@ -10,10 +10,8 @@ if [ "${1:-}" = "--mostrar" ]; then
 else
     # sem internet, tenta-se mais tarde
     [ "$(nmcli -t networking connectivity 2>/dev/null || echo full)" = full ] || exit 0
-    # a lista de pacotes so e descarregada de novo passado um dia
-    timeout 900 pkcon --plain --noninteractive --cache-age 86400 refresh >/dev/null 2>&1
-    lista=$(timeout 600 pkcon --plain --noninteractive get-updates 2>/dev/null \
-        | grep -E '^(Security|Enhancement|Normal|Bug|Low|Important|Available|Unknown|Critical|Moderate)' | sort)
+    # as listas sao renovadas uma vez por dia pelo apt-daily do Debian
+    lista=$(LC_ALL=C apt-get -s -o Debug::NoLocking=true dist-upgrade 2>/dev/null | sed -n 's/^Inst \([^ ]*\).*(\([^ ]*\).*/\1 \2/p' | sort)
     if command -v flatpak >/dev/null 2>&1; then
         lista="$lista
 $(timeout 600 flatpak remote-ls --updates --app --columns=application,commit 2>/dev/null | sort)"

@@ -1,0 +1,3 @@
+// Renova a lista de pacotes uma vez por dia, para os avisos de atualizacoes.
+// So descarrega a lista: nada e instalado sem o utilizador pedir.
+APT::Periodic::Update-Package-Lists "1";

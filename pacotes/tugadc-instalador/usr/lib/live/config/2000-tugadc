@@ -7,4 +7,6 @@ printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$x/kscreenlockerrc"
 for p in AC Battery LowBattery; do
     printf '[%s][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n\n[%s][SuspendAndShutdown]\nAutoSuspendAction=0\n\n' "$p" "$p"
 done > "$x/powerdevilrc"
+# na pen, tudo o que se descarrega fica na RAM: sem procurar atualizacoes
+printf 'APT::Periodic::Enable "0";\n' > /etc/apt/apt.conf.d/99pen
 mkdir -p /var/lib/live/config; touch /var/lib/live/config/tugadc

@@ -5,7 +5,7 @@ Maintainer: David Caixinha <david@tugadc.invalid>
 Section: kde
 Priority: optional
 Depends: tugadc-visual (>= 1.2.0), tugadc-icones, tugadc-widgets
-Recommends: systemd-zram-generator, libnotify-bin, packagekit-tools
+Recommends: systemd-zram-generator, libnotify-bin
 Description: identidade e definições por defeito da TUGADC
  Nome do sistema, tema escuro, apps por defeito, memória comprimida e teclado
  do Plasma igual ao do sistema. As escolhas de cada utilizador têm sempre
