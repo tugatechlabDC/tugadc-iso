@@ -7,7 +7,6 @@ GRUB_ORIG=/usr/share/grub/themes/tugadc
 GRUB_DEST=/boot/grub/themes/tugadc
 GRUB_CFG=/etc/default/grub.d/zz-tugadc.cfg
 SDDM_CFG=/etc/sddm.conf.d/zz-tugadc.conf
-SDDM_USER=/usr/share/sddm/themes/tugadc/theme.conf.user
 PLY_TEMA=/usr/share/plymouth/themes/tugadc/tugadc.plymouth
 PLY_CONF=/etc/plymouth/plymouthd.conf
 
@@ -21,7 +20,6 @@ Uso: sudo tugadc-visual COMANDO [PARTE...]
 
   ativar [PARTE...]      aplica o visual TUGADC
   repor  [PARTE...]      volta ao que estava antes
-  modo escuro|claro      escolhe o tema do ecrã de início de sessão
   estado                 mostra o que está ativo
 
 Partes: grub plymouth sddm entrada (sem nenhuma, são todas)
@@ -137,6 +135,9 @@ ativar_sddm() {
     fi
     mkdir -p /etc/sddm.conf.d
     printf '# Criado por tugadc-visual\n[Theme]\nCurrent=tugadc\n' > "$SDDM_CFG"
+    if [ -d /usr/share/icons/Future-TUGADC-escuro ]; then
+        printf 'CursorTheme=Future-TUGADC-escuro\n' >> "$SDDM_CFG"
+    fi
     if [ -e /etc/sddm.conf ] && grep -q '^[[:space:]]*Current=.' /etc/sddm.conf; then
         aviso "o ficheiro /etc/sddm.conf já escolhe outro tema e tem prioridade. Apaga lá a linha Current=."
     fi
@@ -192,15 +193,6 @@ estado() {
     s "Animação de entrada" "$ESTADO/entrada-${SUDO_USER:-$(id -un)}"
 }
 
-modo() {
-    case "${1:-}" in
-        escuro|claro)
-            printf '[General]\nmodo=%s\n' "$1" > "$SDDM_USER"
-            diz "Ecrã de início de sessão em modo $1." ;;
-        *) ajuda; exit 1 ;;
-    esac
-}
-
 cmd=${1:-}
 [ $# -gt 0 ] && shift
 case "$cmd" in
@@ -218,7 +210,6 @@ case "$cmd" in
         raiz
         if [ -e "$GRUB_CFG" ]; then copiar_grub; fi
         if [ -e "$ESTADO/plymouth" ]; then atualizar_arranque; fi ;;
-    modo) raiz; modo "$@" ;;
     estado) estado ;;
     -h|--help|ajuda) ajuda ;;
     *) ajuda; exit 1 ;;

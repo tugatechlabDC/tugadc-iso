@@ -1,9 +1,11 @@
 [KDE]
 LookAndFeelPackage=org.tugadc.escuro
+DefaultLightLookAndFeel=org.tugadc.claro
+DefaultDarkLookAndFeel=org.tugadc.escuro
 
 [General]
 ColorScheme=TUGADCEscuro
 BrowserApplication=firefox-esr.desktop
 
 [Icons]
-Theme=breeze-dark
+Theme=kora-chameleon-tugadc-escuro

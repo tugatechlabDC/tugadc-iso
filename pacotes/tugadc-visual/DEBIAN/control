@@ -1,15 +1,14 @@
 Package: tugadc-visual
-Version: 1.1.0
+Version: 1.2.0
 Architecture: all
 Maintainer: David Caixinha <david@tugadc.invalid>
 Section: kde
-Installed-Size: 6312
 Priority: optional
-Recommends: grub2-common, plymouth, plymouth-label, plymouth-themes, qml6-module-qtquick, sddm (>= 0.21)
-Description: visual da TUGADC: GRUB, Plymouth, SDDM, entrada e wallpapers
+Recommends: grub2-common, plymouth, plymouth-label, plymouth-themes, qml6-module-qtquick, sddm (>= 0.21), tugadc-icones, tugadc-widgets
+Description: visual da TUGADC: GRUB, Plymouth, SDDM, temas e wallpapers
  Tema do menu GRUB, animação de arranque Plymouth, ecrã de início de sessão
- SDDM, animação de entrada do Plasma 6, temas globais claro e escuro e
- wallpaper que muda com o tema claro ou escuro.
+ SDDM, animação de entrada do Plasma 6, temas globais claro e escuro, estilo
+ Dream Color e wallpapers que mudam com o tema claro ou escuro.
  .
  A instalação não altera o arranque. Para aplicar o visual:
  sudo tugadc-visual ativar

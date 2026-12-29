@@ -44,7 +44,11 @@ for p in pacotes/*/; do
     for f in preinst postinst prerm postrm; do
         [ ! -e "$tmp/pacote/DEBIAN/$f" ] || chmod 755 "$tmp/pacote/DEBIAN/$f"
     done
-    [ ! -d "$tmp/pacote/usr/sbin" ] || chmod 755 "$tmp"/pacote/usr/sbin/*
+    for d in usr/bin usr/sbin; do
+        [ ! -d "$tmp/pacote/$d" ] || chmod 755 "$tmp/pacote/$d"/*
+    done
+    tamanho=$(du -sk --exclude=DEBIAN "$tmp/pacote" | cut -f1)
+    sed -i "/^Installed-Size:/d; /^Architecture:/a Installed-Size: $tamanho" "$tmp/pacote/DEBIAN/control"
     dpkg-deb --root-owner-group -b "$tmp/pacote" "$tmp"
     cp "$tmp"/*.deb construcao/config/packages.chroot/
     rm -rf "$tmp"

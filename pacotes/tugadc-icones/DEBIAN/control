@@ -1,0 +1,10 @@
+Package: tugadc-icones
+Version: 1.0.0
+Architecture: all
+Maintainer: David Caixinha <david@tugadc.invalid>
+Section: kde
+Priority: optional
+Depends: plasma-workspace, libkf6config-bin, breeze-cursor-theme
+Description: ícones Kora e cursores Future da TUGADC
+ Ícones que seguem a cor do sistema, pastas em 11 cores à escolha e cursores
+ que mudam com a cor de destaque do Plasma.

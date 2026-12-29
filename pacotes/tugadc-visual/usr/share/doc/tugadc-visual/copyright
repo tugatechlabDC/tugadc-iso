@@ -7,7 +7,20 @@ License: GPL-3.0-or-later
  On Debian systems the full text of the GNU General Public License version 3
  can be found in /usr/share/common-licenses/GPL-3.
 
-Files: usr/share/fonts/truetype/tugadc/* usr/share/grub/themes/tugadc/exo2-*
+Files: usr/share/plasma/desktoptheme/Dream-Color-Plasma/*
+Copyright: L4ki (https://github.com/L4ki/Dream-Plasma-Themes)
+License: GPL-3.0-or-later
+Comment: A TUGADC retirou cores fixas de 10 ficheiros, para o estilo seguir as
+ cores do sistema.
+
+Files: usr/share/grub/themes/tugadc/menu-*
+Copyright: 2003 Bitstream, Inc. (Bitstream Vera)
+           DejaVu changes are in public domain
+License: Bitstream-Vera
+ Free to use, copy, merge, publish and distribute. Full text:
+ https://dejavu-fonts.github.io/License.html
+
+Files: usr/share/fonts/truetype/tugadc/*
 Copyright: 2013 The Exo 2 Project Authors (https://github.com/googlefonts/Exo-2.0)
 License: OFL-1.1
  .

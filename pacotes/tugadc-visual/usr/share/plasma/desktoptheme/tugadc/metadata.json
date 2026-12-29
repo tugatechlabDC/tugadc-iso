@@ -1,0 +1,15 @@
+{
+ "KPlugin": {
+  "Authors": [
+   {
+    "Name": "David Caixinha"
+   }
+  ],
+  "Description": "Painéis redondos que seguem as cores do sistema",
+  "Id": "tugadc",
+  "License": "GPL-3.0+",
+  "Name": "TUGADC",
+  "Version": "0.2"
+ },
+ "X-Plasma-API": "5.0"
+}

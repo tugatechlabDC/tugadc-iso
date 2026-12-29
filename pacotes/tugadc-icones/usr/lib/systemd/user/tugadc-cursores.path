@@ -1,0 +1,6 @@
+[Unit]
+Description=Cursores TUGADC: espera por mudanças de cor
+
+[Path]
+PathChanged=%h/.config/kdeglobals
+PathChanged=%h/.config/kcminputrc

@@ -1,6 +1,7 @@
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
+    rm -f /usr/share/sddm/themes/tugadc/theme.conf.user
     if [ -n "$2" ]; then tugadc-visual renovar || true; fi
 fi
 exit 0

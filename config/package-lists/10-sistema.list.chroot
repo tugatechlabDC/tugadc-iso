@@ -45,7 +45,11 @@ plymouth
 plymouth-label
 plymouth-themes
 tugadc-visual
+tugadc-icones
+tugadc-widgets
 tugadc-definicoes
+# memoria comprimida
+systemd-zram-generator
 # microcodigo do processador
 amd64-microcode
 intel-microcode

@@ -1,0 +1,42 @@
+#!/bin/sh
+# Poe os cursores Future na cor de destaque do sistema. Corre so quando as cores mudam.
+set -eu
+BASE=/usr/share/tugadc/cursores
+ICONES="$HOME/.icons"   # o unico sitio do utilizador que todos os programas procuram
+
+atual=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)
+case "$atual" in Future-TUGADC-*) ;; *) exit 0 ;; esac   # o utilizador escolheu outros
+
+cor=$(kreadconfig6 --group General --key AccentColor)
+[ -n "$cor" ] || cor=$(kreadconfig6 --group Colors:Selection --key BackgroundNormal)
+fundo=$(kreadconfig6 --group Colors:Window --key BackgroundNormal)
+
+# cor em hexadecimal, modo, tons e o cursor X11 mais parecido
+eval "$(awk -v c="$cor" -v f="$fundo" -v lista="$(ls $BASE/escuro | grep -v modelo | tr '\n' ' ')" '
+function h2(s,  i,n){n=0;for(i=1;i<=length(s);i++)n=n*16+index("0123456789abcdef",tolower(substr(s,i,1)))-1;return n}
+function ler(s,v,  p){if(s~/^#/){v[1]=h2(substr(s,2,2));v[2]=h2(substr(s,4,2));v[3]=h2(substr(s,6,2))}else{split(s,p,",");v[1]=p[1]+0;v[2]=p[2]+0;v[3]=p[3]+0}}
+function hx(a,b,d){return sprintf("%02x%02x%02x",a,b,d)}
+function tom(x){return hx(x<0?int(a[1]*(1+x)):int(a[1]+(255-a[1])*x),x<0?int(a[2]*(1+x)):int(a[2]+(255-a[2])*x),x<0?int(a[3]*(1+x)):int(a[3]+(255-a[3])*x))}
+BEGIN{
+ if(c=="")c="227,182,84"; ler(c,a); ler(f==""?"20,17,13":f,b)
+ printf "hex=%s\nmodo=%s\nescura=%s\n",hx(a[1],a[2],a[3]),(b[1]*.3+b[2]*.59+b[3]*.11<128?"escuro":"claro"),tom(-.22)
+ split("-.36 -.24 -.12 0 .18 .36",t," ");for(i=1;i<=6;i++)printf "l%d=%s\n",i-1,tom(t[i]+0)
+ n=split(lista " e3b654",q," ");m=1e9;for(i=1;i<=n;i++){ler("#" q[i],d);e=(d[1]-a[1])^2+(d[2]-a[2])^2+(d[3]-a[3])^2;if(e<m){m=e;x=q[i]}}
+ printf "x11=%s\n",x}')"
+
+if [ "$hex" = e3b654 ]; then
+    novo=Future-TUGADC-$modo
+else
+    novo=Future-TUGADC-$modo-$hex
+    if [ ! -e "$ICONES/$novo/index.theme" ]; then
+        mkdir -p "$ICONES/$novo"
+        cp -r "$BASE/$modo/modelo" "$ICONES/$novo/cursors_scalable"
+        find "$ICONES/$novo/cursors_scalable" -name '*.svg' -type f -exec sed -i \
+            -e "s/#a00001/#$hex/g;s/#a00002/#$escura/g" \
+            -e "s/#a00010/#$l0/g;s/#a00011/#$l1/g;s/#a00012/#$l2/g;s/#a00013/#$l3/g;s/#a00014/#$l4/g;s/#a00015/#$l5/g" {} +
+        if [ "$x11" = e3b654 ]; then ln -s "/usr/share/icons/Future-TUGADC-$modo/cursors" "$ICONES/$novo/cursors"
+        else ln -s "$BASE/$modo/$x11" "$ICONES/$novo/cursors"; fi
+        printf '[Icon Theme]\nName=Future TUGADC (#%s)\nInherits=breeze_cursors\n' "$hex" > "$ICONES/$novo/index.theme"
+    fi
+fi
+[ "$novo" = "$atual" ] || plasma-apply-cursortheme "$novo"

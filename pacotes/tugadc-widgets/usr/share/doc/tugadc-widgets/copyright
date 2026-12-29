@@ -1,0 +1,31 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tugadc-widgets
+
+Files: *
+Copyright: 2026 David Caixinha
+License: GPL-3.0-or-later
+
+Files: usr/share/plasma/plasmoids/local.laetum.controlcenter/*
+Copyright: PcmciaKai (https://github.com/PcmciaKai/Laetum-Control-Center)
+License: GPL-3
+Comment: A TUGADC juntou a tradução portuguesa e a opção de esconder o cabeçalho.
+
+Files: usr/share/plasma/plasmoids/com.mike.desktop/*
+Copyright: MikeDevQH (https://github.com/MikeDevQH/plasma6-widget-desktop)
+License: GPL-3
+
+Files: usr/share/plasma/plasmoids/ChatAI-Plasmoid/*
+Copyright: Denys Madureira e Bruno Gonçalves (https://github.com/DenysMb/ChatAI-Plasmoid)
+License: GPL-2.0-or-later
+
+License: GPL-3.0-or-later
+ On Debian systems the full text of the GNU General Public License version 3
+ can be found in /usr/share/common-licenses/GPL-3.
+
+License: GPL-3
+ On Debian systems the full text of the GNU General Public License version 3
+ can be found in /usr/share/common-licenses/GPL-3.
+
+License: GPL-2.0-or-later
+ On Debian systems the full text of the GNU General Public License version 2
+ can be found in /usr/share/common-licenses/GPL-2.

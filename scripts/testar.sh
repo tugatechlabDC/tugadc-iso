@@ -13,6 +13,19 @@ ACEL=(-accel tcg)
 if [ -w /dev/kvm ]; then ACEL=(-accel kvm -cpu host); fi
 OVMF=$(find /usr/share/OVMF /usr/share/ovmf -name 'OVMF_CODE*4M.fd' -o -name 'OVMF_CODE.fd' 2>/dev/null | head -n 1 || true)
 
+teclas() { # socket tecla...
+    python3 - "$@" <<'P'
+import socket, sys, time
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1])
+time.sleep(0.3)
+for t in sys.argv[2:]:
+    s.sendall(f"sendkey {t}\n".encode())
+    time.sleep(0.25)
+time.sleep(0.5)
+P
+}
+
 foto() { # socket ficheiro
     python3 - "$1" "$2" <<'P'
 import socket, sys, time
@@ -45,6 +58,24 @@ for modo in bios uefi; do
         foto "$tmp/mon" "$f" || true
         if [ -s "$f" ]; then convert "$f" "$PASTA/$modo-$(printf %03d "$t")s.png"; fi
     done
+    # com o ambiente aberto: menu, e depois a memoria usada num terminal
+    if kill -0 "$P" 2>/dev/null; then
+        teclas "$tmp/mon" meta_l; sleep 6
+        foto "$tmp/mon" "$tmp/a.ppm" || true
+        teclas "$tmp/mon" esc; sleep 2
+        teclas "$tmp/mon" ctrl-alt-t; sleep 15
+        # "slash" e o traco no teclado portugues
+        teclas "$tmp/mon" f r e e ret z r a m c t l ret
+        teclas "$tmp/mon" p l a s m a slash a p p l y slash c o l o r s c h e m e spc slash slash a c c e n t slash c o l o r spc b l u e ret
+        sleep 12
+        teclas "$tmp/mon" l s spc dot i c o n s ret; sleep 3
+        foto "$tmp/mon" "$tmp/b.ppm" || true
+        teclas "$tmp/mon" s y s t e m c t l spc s t a t u s ret; sleep 5
+        foto "$tmp/mon" "$tmp/c.ppm" || true
+        if [ -s "$tmp/c.ppm" ]; then convert "$tmp/c.ppm" "$PASTA/$modo-servicos.png"; fi
+        if [ -s "$tmp/a.ppm" ]; then convert "$tmp/a.ppm" "$PASTA/$modo-menu.png"; fi
+        if [ -s "$tmp/b.ppm" ]; then convert "$tmp/b.ppm" "$PASTA/$modo-terminal.png"; fi
+    fi
     kill "$P" 2>/dev/null || true
     wait "$P" 2>/dev/null || true
     rm -rf "$tmp"

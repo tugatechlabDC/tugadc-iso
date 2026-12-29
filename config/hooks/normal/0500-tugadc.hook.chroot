@@ -7,7 +7,7 @@ echo "TUGADC: nome do sistema"
 ln -sf ../usr/lib/os-release /etc/os-release
 
 echo "TUGADC: idiomas"
-for l in pt_PT en_US en_GB es_ES fr_FR de_DE it_IT; do
+for l in pt_PT pt_BR en_US en_GB es_ES fr_FR de_DE it_IT; do
     sed -i "s/^# *\($l.UTF-8 UTF-8\)/\1/" /etc/locale.gen
 done
 locale-gen
@@ -30,14 +30,37 @@ if [ -x /usr/bin/firefox-esr ]; then
     update-alternatives --set x-www-browser /usr/bin/firefox-esr || true
 fi
 
+echo "TUGADC: poupar memoria e processador"
+# a impressao so arranca quando e usada (socket) ou quando ha trabalhos na fila (path)
+rm -f /etc/systemd/system/multi-user.target.wants/cups.service
+systemctl enable cups.socket cups.path
+if [ -e /usr/lib/systemd/system/cups-browsed.service ]; then systemctl disable cups-browsed.service; fi
+# sem suporte para modems 4G
+if [ -e /usr/lib/systemd/system/ModemManager.service ]; then systemctl mask ModemManager.service; fi
+
 # o arranque leva o tema do Plymouth la dentro
 update-initramfs -u -k all
 
 echo "TUGADC: verificacoes"
 falha() { echo "ERRO: $*" >&2; exit 1; }
 for f in /usr/share/plasma/look-and-feel/org.tugadc.escuro/contents/defaults \
-    /usr/share/sddm/themes/tugadc/Main.qml; do
+    /usr/share/sddm/themes/tugadc/Main.qml \
+    /usr/share/plasma/desktoptheme/Dream-Color-Plasma/metadata.json \
+    /usr/share/plasma/plasmoids/local.laetum.controlcenter/metadata.json \
+    /usr/share/plasma/plasmoids/com.mike.desktop/metadata.json \
+    /usr/share/plasma/plasmoids/ChatAI-Plasmoid/metadata.json \
+    /usr/share/icons/kora-chameleon-tugadc-escuro/index.theme \
+    /usr/share/icons/Future-TUGADC-escuro/index.theme \
+    /usr/bin/kreadconfig6 /usr/bin/plasma-apply-cursortheme; do
     [ -e "$f" ] || falha "falta $f"
+done
+[ -x /usr/bin/tugadc-cursores ] || falha "tugadc-cursores nao pode ser executado"
+[ -e /usr/lib/systemd/system-generators/zram-generator ] || falha "falta o zram-generator"
+[ -e /etc/systemd/system/sockets.target.wants/cups.socket ] || falha "a impressao nao arranca a pedido"
+[ ! -e /etc/systemd/system/multi-user.target.wants/cups.service ] || falha "a impressao arranca sempre"
+# cada idioma do menu de arranque tem de existir
+for l in pt_PT pt_BR es_ES fr_FR en_US it_IT de_DE; do
+    locale -a | grep -qi "^$l.utf" || falha "falta o idioma $l"
 done
 if ! grep -q '^ID=tugadc' /etc/os-release; then
     ls -la /etc/os-release /usr/lib/os-release* >&2

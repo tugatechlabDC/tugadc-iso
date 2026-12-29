@@ -1,0 +1,23 @@
+[Icon Theme]
+Name=Kora TUGADC Rosa
+Comment=Kora, para a TUGADC
+Inherits=kora-chameleon,breeze,hicolor
+Example=folder
+FollowsColorScheme=true
+DisplayDepth=32
+
+Directories=apps/scalable,places/scalable
+
+[apps/scalable]
+Context=Applications
+Size=48
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[places/scalable]
+Context=Places
+Size=48
+MinSize=8
+MaxSize=512
+Type=Scalable

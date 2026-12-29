@@ -7,15 +7,14 @@ FocusScope {
     height: 1080
     focus: true
 
-    readonly property bool escuro: config.modo !== "claro"
     readonly property real u: Math.max(0.6, height / 1080)
-    readonly property color cTexto: escuro ? "#F6EBD0" : "#14110D"
-    readonly property color cSuave: escuro ? "#CDBF9F" : "#5A4F39"
-    readonly property color cOuro: escuro ? "#E3B654" : "#8F5C0F"
-    readonly property color cSobreOuro: escuro ? "#14110D" : "#FFFFFF"
-    readonly property color cCampo: escuro ? "#CC14110D" : "#F2FFFDF7"
-    readonly property color cLista: escuro ? "#171411" : "#FFFDF7"
-    readonly property color cErro: escuro ? "#FF9A8A" : "#A01F17"
+    readonly property color cTexto: "#F6EBD0"
+    readonly property color cSuave: "#CDBF9F"
+    readonly property color cOuro: "#E3B654"
+    readonly property color cSobreOuro: "#14110D"
+    readonly property color cCampo: "#CC14110D"
+    readonly property color cLista: "#171411"
+    readonly property color cErro: "#FF9A8A"
 
     readonly property var idiomas: ({
         "pt": { senha: "Palavra-passe", utilizador: "Nome de utilizador", entrar: "Entrar", erro: "Palavra-passe errada. Tenta outra vez.", caps: "Caps Lock ligado", susp: "Suspender", rein: "Reiniciar", desl: "Desligar", outro: "Trocar utilizador", aentrar: "A entrar…" },
@@ -74,10 +73,10 @@ FocusScope {
         function onLoginSucceeded() { cortina.opacity = 1 }
     }
 
-    Rectangle { anchors.fill: parent; color: root.escuro ? "#090807" : "#FBF7EC" }
+    Rectangle { anchors.fill: parent; color: "#090807" }
     Image {
         anchors.fill: parent
-        source: "imagens/fundo-" + (root.escuro ? "escuro" : "claro") + ".jpg"
+        source: "imagens/fundo.jpg"
         fillMode: Image.PreserveAspectCrop
         asynchronous: false
     }
@@ -87,7 +86,7 @@ FocusScope {
         y: 64 * root.u
         height: 56 * root.u
         fillMode: Image.PreserveAspectFit
-        source: "imagens/logo-" + (root.escuro ? "escuro" : "claro") + ".png"
+        source: "imagens/logo.png"
         mipmap: true
     }
 
@@ -346,7 +345,7 @@ FocusScope {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 76 * root.u
-        color: root.escuro ? "#D90A0908" : "#E6FFFDF7"
+        color: "#D90A0908"
         Rectangle { width: parent.width; height: 1; color: root.cOuro; opacity: 0.45 }
         Row {
             anchors.left: parent.left

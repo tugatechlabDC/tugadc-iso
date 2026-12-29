@@ -1,7 +1,6 @@
 network-manager
 wpasupplicant
 bluez
-?modemmanager
 ?network-manager-openvpn
 avahi-daemon
 libnss-mdns

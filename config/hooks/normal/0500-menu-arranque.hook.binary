@@ -18,10 +18,19 @@ cp -r ../tema-grub boot/grub/themes/tugadc
 
 COMUM="boot=live components username=tugadc user-fullname=TUGADC hostname=tugadc quiet splash loglevel=3"
 
-entrada() { # titulo idioma teclado fuso extra icone
+# codigo | nome | teclado | fuso | textos do menu
+IDIOMAS='pt_PT|Português (Portugal)|pt|Europe/Lisbon|Experimentar a TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se a pen ou o DVD está em bom estado|Definições da placa-mãe (UEFI)|Desligar
+pt_BR|Português (Brasil)|br|America/Sao_Paulo|Experimentar a TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se o pen drive ou o DVD está em bom estado|Configurações da placa-mãe (UEFI)|Desligar
+es_ES|Español|es|Europe/Madrid|Probar TUGADC|Elija el idioma|Modo gráfico seguro|Comprobar si el USB o el DVD está en buen estado|Configuración de la placa base (UEFI)|Apagar
+fr_FR|Français|fr|Europe/Paris|Essayer TUGADC|Choisir la langue|Mode graphique sans échec|Vérifier la clé USB ou le DVD|Paramètres de la carte mère (UEFI)|Éteindre
+en_US|English|us|Etc/UTC|Try TUGADC|Choose your language|Safe graphics mode|Check the USB drive or DVD for errors|Motherboard settings (UEFI)|Shut down
+it_IT|Italiano|it|Europe/Rome|Prova TUGADC|Scegli la lingua|Modalità grafica sicura|Verifica la chiavetta USB o il DVD|Impostazioni della scheda madre (UEFI)|Spegni
+de_DE|Deutsch|de|Europe/Berlin|TUGADC ausprobieren|Sprache wählen|Sicherer Grafikmodus|USB-Stick oder DVD überprüfen|Mainboard-Einstellungen (UEFI)|Ausschalten'
+
+arranque() { # titulo opcoes icone
     cat <<FIM
-menuentry "$1" --class $6 --class gnu-linux {
-    linux /$NUCLEO $COMUM locales=$2 keyboard-layouts=$3 timezone=$4 $5
+menuentry "$1" --class $3 --class gnu-linux {
+    linux /$NUCLEO $COMUM locales=\${idioma}.UTF-8 keyboard-layouts=\${teclado} timezone=\${fuso} $2
     initrd /$INITRD
 }
 FIM
@@ -49,24 +58,42 @@ set theme=/boot/grub/themes/tugadc/theme.txt
 export theme
 export gfxpayload
 
+# portugues de Portugal, se nada for escolhido
+if [ -z "$idioma" ]; then set idioma=pt_PT; fi
 FIM
-entrada "Experimentar a TUGADC $VERSAO" pt_PT.UTF-8 pt Europe/Lisbon "" tugadc
-echo 'submenu "Outros idiomas / Other languages" --class gnu-linux {'
-entrada "English (US)" en_US.UTF-8 us Etc/UTC "" gnu-linux
-entrada "English (UK)" en_GB.UTF-8 gb Europe/London "" gnu-linux
-entrada "Español" es_ES.UTF-8 es Europe/Madrid "" gnu-linux
-entrada "Français" fr_FR.UTF-8 fr Europe/Paris "" gnu-linux
-entrada "Deutsch" de_DE.UTF-8 de Europe/Berlin "" gnu-linux
-entrada "Italiano" it_IT.UTF-8 it Europe/Rome "" gnu-linux
+echo "$IDIOMAS" | while IFS='|' read -r cod nome tec fuso exp esc seg ver uefi des; do
+    cat <<FIM
+if [ "\$idioma" = "$cod" ]; then
+    set nome="$nome"; set teclado="$tec"; set fuso="$fuso"
+    set t_exp="$exp"; set t_idi="$esc"; set t_seg="$seg"
+    set t_ver="$ver"; set t_uefi="$uefi"; set t_des="$des"
+fi
+FIM
+done
+echo 'export idioma teclado fuso'
+echo
+arranque "\$t_exp $VERSAO - \$nome" "" tugadc
+echo 'if [ "$idioma" = "en_US" ]; then set t_menu="$t_idi"; else set t_menu="$t_idi / Language"; fi'
+echo 'submenu "$t_menu" --class idioma {'
+echo "$IDIOMAS" | while IFS='|' read -r cod nome resto; do
+    cat <<FIM
+    menuentry "$nome" --class lingua-$cod {
+        set idioma=$cod
+        export idioma
+        configfile /boot/grub/grub.cfg
+    }
+FIM
+done
 echo '}'
-entrada "Modo gráfico seguro" pt_PT.UTF-8 pt Europe/Lisbon "nomodeset" recovery
-entrada "Verificar se a pen ou o DVD está em bom estado" pt_PT.UTF-8 pt Europe/Lisbon "verify-checksums" memtest
+arranque '$t_seg' nomodeset recovery
+arranque '$t_ver' verify-checksums memtest
 cat <<'FIM'
 if [ "$grub_platform" = "efi" ]; then
-    menuentry "Definições da placa-mãe (UEFI)" --class efi { fwsetup }
+    menuentry "$t_uefi" --class efi { fwsetup }
 fi
-menuentry "Desligar" --class shutdown { halt }
+menuentry "$t_des" --class shutdown { halt }
 FIM
 } > boot/grub/grub.cfg
 
+if command -v grub-script-check >/dev/null 2>&1; then grub-script-check boot/grub/grub.cfg; fi
 echo "Menu de arranque criado para $NUCLEO"

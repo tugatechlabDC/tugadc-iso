@@ -3,7 +3,7 @@
 Distribuição Linux portuguesa, baseada em Debian testing com KDE Plasma.
 Criada por David Caixinha. Este repositório constrói a ISO.
 
-**Estado: 0.1, em teste.** Esta versão só arranca em modo live (experimentar sem instalar). O instalador chega na 0.2.
+**Estado: 0.2, em teste.** Esta versão só arranca em modo live (experimentar sem instalar). O instalador chega na 0.3.
 
 ## Construir a ISO no GitHub
 
@@ -37,13 +37,26 @@ A ISO fica na pasta `saida/`.
 |---|---|
 | `config/package-lists/` | Pacotes da ISO. Um `?` marca os opcionais |
 | `config/hooks/normal/` | Definições aplicadas ao sistema e menu de arranque |
-| `pacotes/tugadc-visual/` | GRUB, Plymouth, SDDM, animação de entrada, temas e wallpapers |
-| `pacotes/tugadc-definicoes/` | Nome do sistema, tema escuro e apps por defeito |
+| `pacotes/tugadc-visual/` | GRUB, Plymouth, SDDM, animação de entrada, temas, painéis e wallpapers |
+| `pacotes/tugadc-icones/` | Ícones Kora e cursores Future |
+| `pacotes/tugadc-widgets/` | Laetum Control Center, Mike Desktop e ChatAI |
+| `pacotes/tugadc-definicoes/` | Nome do sistema, tema escuro, apps por defeito e memória comprimida |
 | `scripts/` | Construção, verificação dos pacotes e teste de arranque |
 | `VERSAO` | Número da versão (mudar também em `tugadc-definicoes/usr/lib/os-release`) |
 
 ## Licença
 
 GPL-3.0 ou posterior. O tipo de letra Exo 2 usa a licença OFL 1.1.
+
+A TUGADC inclui trabalho de outros autores, com pequenas adaptações:
+
+- Ícones [Kora](https://github.com/bikass/kora), de bikass (GPL-3)
+- Cursores Future, de [yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors) e [CTravkin](https://github.com/CTravkin/Future_Cursors) (GPL-3)
+- Estilo [Dream Color Plasma](https://github.com/L4ki/Dream-Plasma-Themes), de L4ki (GPL-3)
+- [Laetum Control Center](https://github.com/PcmciaKai/Laetum-Control-Center), de PcmciaKai (GPL-3)
+- [Mike Desktop](https://github.com/MikeDevQH/plasma6-widget-desktop), de MikeDevQH (GPL-3)
+- [ChatAI](https://github.com/DenysMb/ChatAI-Plasmoid), de Denys Madureira e Bruno Gonçalves (GPL-2 ou posterior)
+
+As alterações estão indicadas em `pacotes/*/usr/share/doc/*/copyright`.
 
 A TUGADC é baseada em Debian, mas não é um projeto oficial do Debian.

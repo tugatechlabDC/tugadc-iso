@@ -1,0 +1,12 @@
+{
+ "KPlugin": {
+  "Authors": [
+   {
+    "Name": "David Caixinha"
+   }
+  ],
+  "Id": "TUGADC-Ponte-25-de-Abril",
+  "License": "CC-BY-SA-4.0",
+  "Name": "Ponte 25 de Abril"
+ }
+}

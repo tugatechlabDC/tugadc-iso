@@ -5,16 +5,16 @@ widgetStyle=Breeze
 ColorScheme=TUGADCEscuro
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=kora-chameleon-tugadc-escuro
 
 [plasmarc][Theme]
-name=default
+name=Dream-Color-Plasma
 
 [Wallpaper]
 Image=TUGADC
 
 [kcminputrc][Mouse]
-cursorTheme=breeze_cursors
+cursorTheme=kora-chameleon-tugadc-escuro_cursors
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.breeze

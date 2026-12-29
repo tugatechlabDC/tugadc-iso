@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="32" height="32" viewBox="0 0 32 32.000001" id="svg2" version="1.1">
+  <g ns1:label="Layer 1" ns1:groupmode="layer" id="layer1" transform="translate(0,-1020.3622)">
+    <g id="g1969" transform="matrix(0.2,0,0,0.2,-2.7667157,821.08461)" style="fill:#a00013;fill-opacity:0.01">
+      <path id="path1959" style="opacity:1;fill:#a00013;fill-opacity:0.01;stroke-width:2.98558" d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z" ns2:nodetypes="ccccc" />
+      <g id="g1965" transform="translate(24.571723)" style="fill:#a00013;fill-opacity:0.01">
+        <rect style="fill:#a00013;fill-opacity:0.01;stroke-width:3.1048" id="rect1961" width="13" height="13" x="32.256031" y="1030.3884" />
+        <rect style="fill:#a00013;fill-opacity:0.01;stroke-width:3.1048" id="rect1963" width="13" height="13" x="45.256031" y="1030.3884" />
+      </g>
+      <path id="path1967" style="opacity:1;fill:#a00013;fill-opacity:0.01;stroke-width:2.98558" d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z" ns2:nodetypes="ccccc" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+Package: tugadc-widgets
+Version: 1.0.0
+Architecture: all
+Maintainer: David Caixinha <david@tugadc.invalid>
+Section: kde
+Priority: optional
+Depends: plasma-workspace, plasma-nm, plasma-pa, powerdevil, bluedevil, qml6-module-org-kde-bluezqt, qml6-module-org-kde-coreaddons, qml6-module-org-kde-iconthemes, qml6-module-org-kde-kcmutils, qml6-module-org-kde-kirigami, qml6-module-org-kde-kitemmodels, qml6-module-org-kde-kquickcontrols, qml6-module-org-kde-ksysguard, qml6-module-org-kde-notifications, qml6-module-org-kde-plasma-plasma5support, qml6-module-qt-labs-platform, qml6-module-qtcore, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts, qml6-module-qtquick-shapes, qml6-module-qtquick-window, qml6-module-qtwebengine
+Recommends: print-manager
+Suggests: kdeconnect
+Description: widgets dos painéis da TUGADC
+ Laetum Control Center, Mike Desktop e ChatAI para o Plasma 6.

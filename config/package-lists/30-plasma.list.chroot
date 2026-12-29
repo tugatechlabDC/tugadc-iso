@@ -29,7 +29,7 @@ kio-extras
 ?plasma-integration
 ?libpam-kwallet5
 ?kwalletmanager
-?print-manager
+print-manager
 ?kdegraphics-thumbnailers
 ?ffmpegthumbs
 ?qt6-wayland
