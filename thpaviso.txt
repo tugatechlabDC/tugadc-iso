@@ -1,0 +1,90 @@
+
+[always] madvise never
+511
+always [madvise] never
+FIM1798565709523
+
+FIM1798565709529
+['R      61s plasmashell=367 anon=268 cpu=350t kwin=1t usado=1233']
+['R     181s plasmashell=367 anon=268 cpu=359t kwin=1t usado=1234']
+['R     302s plasmashell=377 anon=270 cpu=370t kwin=1t usado=1233']
+['R     422s plasmashell=408 anon=300 cpu=466t kwin=1t usado=1502']
+['R     540s plasmashell=408 anon=300 cpu=474t kwin=1t usado=1500']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1500        4922         412        2168        6441
+Swap:           3970           0        3970
+overlay             3972   364      3608  10% /
+364	/run/live/overlay/rw
+325	/run/live/overlay/rw/var
+193	/run/live/overlay/rw/var/lib
+175	/run/live/overlay/rw/var/lib/apt/lists
+175	/run/live/overlay/rw/var/lib/apt
+116	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+19	/run/live/overlay/rw/var/lib/swcatalog/icons
+19	/run/live/overlay/rw/var/lib/swcatalog
+18	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main
+17	/run/live/overlay/rw/var/log
+408 anon=300 /usr/bin/plasmashell --no-respawn 
+155 anon=83 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+133 anon=122 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+43 anon=16 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_ZOAOqz -listenfd 8 -listenfd 9 -displayfd 
+33 anon=25 /usr/libexec/packagekitd 
+23 anon=11 /usr/bin/kded6 
+15 anon=7 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+13 anon=7 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+13 anon=7 /usr/bin/ksecretd 
+12 anon=7 /usr/bin/ksmserver 
+11 anon=7 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+11 anon=7 /usr/bin/kaccess 
+10 anon=4 /usr/bin/wireplumber 
+9 anon=5 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 17:49:25 UTC   5min - - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Tue 2026-12-29 18:04:26 UTC  20min - - fwupd-refresh.timer          fwupd-refresh.service
+Wed 2026-12-30 00:00:00 UTC     6h - - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:46:57 UTC     7h - - logrotate.timer              logrotate.service
+Wed 2026-12-30 04:15:50 UTC    10h - - man-db.timer                 man-db.service
+Wed 2026-12-30 05:14:28 UTC    11h - - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 06:31:06 UTC    12h - - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Sun 2027-01-03 03:10:13 UTC 4 days - - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:19:09 UTC 5 days - - fstrim.timer                 fstrim.service
+��� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:34:31 UTC; 9min ago
+ Invocation: b1e8794c58e4497c96700654042977b8
+AnonPages:        695536 kB
+AnonHugePages:         0 kB
+AnonHugePages:         0 kB
+AnonHugePages:         0 kB
+FIM1798566252037
+
+3260
+58
+KCupsConnection 00:00:00
+QDBusConnection 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+WaylandEventThr 00:00:00
+WaylandEventThr 00:00:00
+55888f725000-55889733f000 rw-p 00000000 00:00 0                          [heap]
+Size:             127080 kB
+KernelPageSize:        4 kB
+MMUPageSize:           4 kB
+Dec 29 17:35:12 debian plasmashell[1617]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:35:12 debian plasmashell[1617]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:35:12 debian plasmashell[1617]: qt.qml.propertyCache.append: Member visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier
+Dec 29 17:35:13 debian plasmashell[1617]: Connecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)
+Dec 29 17:35:13 debian plasmashell[1617]: kde.plasmashell: Activity added twice "dfbed9ea-d7eb-493b-9231-014d9c538c89"
+Dec 29 17:35:13 debian plasmashell[1617]: qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+Dec 29 17:35:18 debian plasmashell[1617]: org.kde.applets.brightness: error connecting to kameleon via dbus: "No such object path '/modules/kameleon'"
+Dec 29 17:40:23 debian plasmashell[1617]: qrc:/qt/qml/plasma/applet/org/kde/plasma/notifications/global/Globals.qml:575:17: Unable to assign QString to int
+FIM1798566252399
