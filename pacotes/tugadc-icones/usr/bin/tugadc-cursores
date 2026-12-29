@@ -1,6 +1,16 @@
 #!/bin/sh
 # Poe os cursores Future na cor de destaque do sistema. Corre so quando as cores mudam.
 set -eu
+if [ "${1:-}" = --seguir ]; then
+    # espera que o Plasma acabe de gravar; se algo mudar entretanto, repete
+    datas() { stat -c %y "$HOME/.config/kdeglobals" "$HOME/.config/kcminputrc" 2>/dev/null || true; }
+    for volta in 1 2 3 4 5; do
+        antes=$(datas); sleep 1
+        "$0" || true
+        [ "$antes" != "$(datas)" ] || break
+    done
+    exit 0
+fi
 BASE=/usr/share/tugadc/cursores
 ICONES="$HOME/.icons"   # o unico sitio do utilizador que todos os programas procuram
 

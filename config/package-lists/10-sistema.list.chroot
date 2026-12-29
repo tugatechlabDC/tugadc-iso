@@ -60,6 +60,8 @@ grub-efi-amd64-signed
 shim-signed
 efibootmgr
 os-prober
+# telemoveis Android ligados por USB
+libmtp-runtime
 cryptsetup-initramfs
 xfsprogs
 f2fs-tools

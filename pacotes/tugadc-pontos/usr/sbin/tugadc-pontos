@@ -118,6 +118,7 @@ case "$com" in
 esac
 [ "$(id -u)" -eq 0 ] || erro "este comando precisa de sudo."
 if [ "$com" = auto ]; then
+[ -z "${TUGADC_SEM_PONTO:-}" ] || exit 0
     # chamado pelo apt antes de cada operacao: um ponto de cada vez, e nunca faz falhar o apt
     suporta && [ "$(raizsub)" = /@ ] && [ ! -d /run/live/medium ] || exit 0
     mkdir -p /run/tugadc-pontos

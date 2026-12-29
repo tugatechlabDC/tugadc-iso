@@ -10,6 +10,6 @@ Name[de]=Wiederherstellungspunkte
 Comment=Go back to an earlier state of the system
 Comment[pt]=Voltar a um estado anterior do sistema
 Exec=tugadc-pontos-janela
-Icon=tugadc-pontos
+Icon=pontos-tugadc
 Terminal=false
 Categories=Qt;KDE;System;

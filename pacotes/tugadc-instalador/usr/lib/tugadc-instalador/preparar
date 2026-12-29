@@ -1,7 +1,8 @@
 #!/bin/bash
 # Corre dentro do sistema instalado, antes de se instalar o menu de arranque
 set -e
-export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 TUGADC_SEM_PONTO=1
+exec > >(tee -a /var/log/tugadc-instalacao.log) 2>&1
 echo "Retirar o que so serve na pen"
 apt-get -y purge live-boot live-boot-initramfs-tools live-config live-config-systemd live-tools 2>&1 | tail -n 3 \
     || dpkg --purge --force-depends live-boot live-boot-initramfs-tools live-config live-config-systemd

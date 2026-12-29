@@ -4,6 +4,4 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
-# espera que o Plasma acabe de gravar
-ExecStartPre=/bin/sleep 1
-ExecStart=/usr/bin/tugadc-cursores
+ExecStart=/usr/bin/tugadc-cursores --seguir
