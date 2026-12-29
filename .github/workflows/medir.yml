@@ -5,7 +5,7 @@ jobs:
   medir:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { modo: [longa, preload, arena, xway, papel, dream] } }
+    strategy: { fail-fast: false, matrix: { modo: [so, thp, thpaviso, ptes, final, finalnada, hd] } }
     steps:
       - uses: actions/checkout@v4
       - run: |

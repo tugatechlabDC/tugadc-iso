@@ -27,7 +27,7 @@ envia('dentro.sh',SCR)
 if modo!='base':
     envia('ajustes.sh',open('ajustes.sh').read());print(cmd('sh /run/ajustes.sh '+modo,60));print(cmd('systemctl isolate graphical.target --no-block'))
 envia('det.sh',open('detalhe.sh').read())
-for alvo in (range(120,1561,240) if modo=='longa' else (60,240,420,540)):
+for alvo in (range(120,1561,240) if modo=='longa' else (60,180,300,420,540)):
     while True:
         r=cmd('p=$(pgrep -o plasmashell); [ -n "$p" ] && ps -o etimes= -p $p',10);n=re.findall(r'^\s*(\d+)\s*$',r,re.M)
         if (n and int(n[0])>=alvo) or time.time()-t0>(1900 if modo=='longa' else 1100):break
