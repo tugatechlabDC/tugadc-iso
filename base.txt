@@ -1,0 +1,180 @@
+##### base aos 90s
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1310        5212         207        1862        6631
+Swap:           3970           0        3970
+MemTotal:        8133136 kB
+MemAvailable:    6791076 kB
+AnonPages:        715072 kB
+Mapped:           334308 kB
+Shmem:            212840 kB
+Slab:              93072 kB
+SUnreclaim:        52196 kB
+KernelStack:        4780 kB
+PageTables:        12288 kB
+-- ficheiros em memoria (modo live)
+Filesystem     1M-blocks  Used Available Use% Mounted on
+tmpfs                795     1       794   1% /run
+tmpfs               3972   162      3810   5% /run/live/overlay
+overlay             3972   162      3810   5% /
+tmpfs               3972     1      3972   1% /tmp
+tmpfs                795     1       795   1% /run/user/1000
+FIM1798561846499
+##### base aos 240s
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1399        5123         208        1862        6543
+Swap:           3970           0        3970
+MemTotal:        8133136 kB
+MemAvailable:    6700172 kB
+AnonPages:        800420 kB
+Mapped:           334224 kB
+Shmem:            213104 kB
+Slab:              93056 kB
+SUnreclaim:        52180 kB
+KernelStack:        4732 kB
+PageTables:        12252 kB
+-- ficheiros em memoria (modo live)
+Filesystem     1M-blocks  Used Available Use% Mounted on
+tmpfs                795     1       794   1% /run
+tmpfs               3972   162      3810   5% /run/live/overlay
+overlay             3972   162      3810   5% /
+tmpfs               3972     1      3972   1% /tmp
+tmpfs                795     1       795   1% /run/user/1000
+-- maiores pastas escritas
+162	/run/live/overlay/rw
+123	/run/live/overlay/rw/var
+107	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+17	/run/live/overlay/rw/var/log
+16	/run/live/overlay/rw/var/log/journal/d755f6e458d84fed8e6be10bdfc838d0
+16	/run/live/overlay/rw/var/log/journal
+11	/run/live/overlay/rw/home/user/.cache/appstream
+5	/run/live/overlay/rw/var/cache/debconf
+-- processos (PSS MB)
+466 anon=365 shm=13 /usr/bin/plasmashell --no-respawn 
+192 anon=119 shm=10 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayland-display :0 
+132 anon=122 shm=0 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+59 anon=33 shm=0 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_INCcNb -listenfd 8 -listenfd 9 -displayfd 84 -wm 87 -rootless 
+25 anon=13 shm=0 /usr/bin/kded6 
+18 anon=10 shm=0 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+17 anon=12 shm=0 /usr/libexec/packagekitd 
+14 anon=10 shm=0 /usr/bin/ksmserver 
+13 anon=7 shm=0 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+13 anon=7 shm=0 /usr/bin/ksecretd 
+11 anon=7 shm=0 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+11 anon=7 shm=0 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+11 anon=7 shm=0 /usr/bin/kaccess 
+11 anon=5 shm=0 /usr/bin/wireplumber 
+8 anon=5 shm=0 /usr/bin/startplasma-wayland 
+8 anon=2 shm=0 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 shm=0 /usr/libexec/bluetooth/obexd 
+6 anon=3 shm=0 /sbin/init components 
+6 anon=2 shm=0 /usr/libexec/udisks2/udisksd 
+5 anon=3 shm=0 /usr/libexec/xdg-desktop-portal 
+5 anon=2 shm=0 /usr/lib/x86_64-linux-gnu/sddm/sddm-helper --socket /tmp/sddm-auth-7ca6aee1-b6a2-4d14-b509-61b589ecd740 --id 1
+5 anon=2 shm=0 /usr/bin/sddm 
+5 anon=2 shm=0 /usr/bin/pipewire 
+5 anon=1 shm=3 /usr/lib/systemd/systemd-journald 
+4 anon=2 shm=0 /usr/lib/systemd/systemd-udevd 
+4 anon=2 shm=0 /usr/lib/systemd/systemd --user 
+4 anon=2 shm=0 /usr/bin/xembedsniproxy 
+3 anon=2 shm=0 /usr/lib/x86_64-linux-gnu/libexec/drkonqi-coredump-processor --settle-first --pickup --uid 1000 
+3 anon=2 shm=0 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice 
+3 anon=0 shm=0 /usr/sbin/wpa_supplicant -u -O DIR=/run/wpa_supplicant GROUP=netdev -x/etc/wpa_supplicant/ 
+-- total PSS
+1120 793
+-- servicos
+accounts-daemon.service avahi-daemon.service cron.service cups.service dbus.service debug-shell.service NetworkManager.service packagekit.service polkit.service power-profiles-daemon.service rtkit-daemon.service sddm.service systemd-journald.service systemd-logind.service systemd-timesyncd.service systemd-udevd.service udisks2.service upower.service user@1000.service wpa_supplicant.service 
+[    0.881324] virtio_net virtio0 ens2: renamed from eth0
+[    0.907692] ACPI: bus type drm_connector registered
+[    1.169752] [drm] pci: virtio-vga detected at 0000:00:03.0
+[    1.169808] virtio-pci 0000:00:03.0: vgaarb: deactivate vga console
+FIM1798561991898
+##### base aos 420s
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1780        4642         411        2167        6162
+Swap:           3970           0        3970
+MemTotal:        8133136 kB
+MemAvailable:    6309892 kB
+AnonPages:        978704 kB
+Mapped:           346272 kB
+Shmem:            420952 kB
+Slab:              99264 kB
+SUnreclaim:        55320 kB
+KernelStack:        4544 kB
+PageTables:        12636 kB
+-- ficheiros em memoria (modo live)
+Filesystem     1M-blocks  Used Available Use% Mounted on
+tmpfs                795     1       794   1% /run
+tmpfs               3972   364      3608  10% /run/live/overlay
+overlay             3972   364      3608  10% /
+tmpfs               3972     1      3972   1% /tmp
+tmpfs                795     1       795   1% /run/user/1000
+-- maiores pastas escritas
+364	/run/live/overlay/rw
+325	/run/live/overlay/rw/var
+193	/run/live/overlay/rw/var/lib
+175	/run/live/overlay/rw/var/lib/apt/lists
+175	/run/live/overlay/rw/var/lib/apt
+116	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+19	/run/live/overlay/rw/var/lib/swcatalog/icons
+19	/run/live/overlay/rw/var/lib/swcatalog
+18	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main
+17	/run/live/overlay/rw/var/log
+16	/run/live/overlay/rw/var/log/journal/d755f6e458d84fed8e6be10bdfc838d0
+16	/run/live/overlay/rw/var/log/journal
+11	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main/64x64
+11	/run/live/overlay/rw/home/user/.cache/appstream
+10	/run/live/overlay/rw/var/cache/swcatalog/cache
+10	/run/live/overlay/rw/var/cache/swcatalog
+7	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main/48x48
+5	/run/live/overlay/rw/var/cache/debconf
+-- processos (PSS MB)
+612 anon=504 shm=13 /usr/bin/plasmashell --no-respawn 
+199 anon=126 shm=10 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayland-display :0 
+133 anon=122 shm=0 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+59 anon=33 shm=0 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_INCcNb -listenfd 8 -listenfd 9 -displayfd 84 -wm 87 -rootless 
+33 anon=25 shm=0 /usr/libexec/packagekitd 
+25 anon=13 shm=0 /usr/bin/kded6 
+18 anon=10 shm=0 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+14 anon=10 shm=0 /usr/bin/ksmserver 
+13 anon=9 shm=0 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+13 anon=8 shm=0 /usr/bin/kaccess 
+13 anon=7 shm=0 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+13 anon=7 shm=0 /usr/bin/ksecretd 
+11 anon=7 shm=0 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+11 anon=5 shm=0 /usr/bin/wireplumber 
+8 anon=5 shm=0 /usr/bin/startplasma-wayland 
+8 anon=2 shm=0 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 shm=0 /usr/libexec/bluetooth/obexd 
+6 anon=3 shm=0 /sbin/init components 
+6 anon=2 shm=0 /usr/libexec/udisks2/udisksd 
+5 anon=3 shm=0 /usr/libexec/xdg-desktop-portal 
+5 anon=2 shm=0 /usr/lib/x86_64-linux-gnu/sddm/sddm-helper --socket /tmp/sddm-auth-7ca6aee1-b6a2-4d14-b509-61b589ecd740 --id 1
+5 anon=2 shm=0 /usr/bin/sddm 
+5 anon=2 shm=0 /usr/bin/pipewire 
+5 anon=1 shm=3 /usr/lib/systemd/systemd-journald 
+4 anon=2 shm=0 /usr/lib/systemd/systemd-udevd 
+4 anon=2 shm=0 /usr/lib/systemd/systemd --user 
+4 anon=2 shm=0 /usr/bin/xembedsniproxy 
+3 anon=2 shm=0 /usr/lib/x86_64-linux-gnu/libexec/drkonqi-coredump-processor --settle-first --pickup --uid 1000 
+3 anon=2 shm=0 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice 
+3 anon=0 shm=0 /usr/sbin/wpa_supplicant -u -O DIR=/run/wpa_supplicant GROUP=netdev -x/etc/wpa_supplicant/ 
+-- total PSS
+1294 956
+-- servicos
+accounts-daemon.service avahi-daemon.service cron.service cups.service dbus.service debug-shell.service NetworkManager.service packagekit.service polkit.service power-profiles-daemon.service rtkit-daemon.service sddm.service systemd-journald.service systemd-logind.service systemd-timesyncd.service systemd-udevd.service udisks2.service upower.service user@1000.service wpa_supplicant.service 
+[    0.881324] virtio_net virtio0 ens2: renamed from eth0
+[    0.907692] ACPI: bus type drm_connector registered
+[    1.169752] [drm] pci: virtio-vga detected at 0000:00:03.0
+[    1.169808] virtio-pci 0000:00:03.0: vgaarb: deactivate vga console
+FIM1798562172824
