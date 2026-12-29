@@ -336,4 +336,11 @@
         <translation>When it finishes, restart your computer and remove the USB drive. News at github.com/tugatechlabDC</translation>
     </message>
 </context>
+<context>
+    <name>calamares-sidebar</name>
+    <message>
+        <source>Se encriptares o disco, usa só letras sem acentos e números na frase-chave: o menu de arranque pede-a com o teclado americano.</source>
+        <translation>If you encrypt the disk, use only plain letters and numbers in the passphrase: the boot menu asks for it with the US keyboard layout.</translation>
+    </message>
+</context>
 </TS>

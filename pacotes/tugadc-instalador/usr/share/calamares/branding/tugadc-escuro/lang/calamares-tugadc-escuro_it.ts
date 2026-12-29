@@ -336,4 +336,11 @@
         <translation>Al termine, riavvia il computer e rimuovi la chiavetta USB. Novità su github.com/tugatechlabDC</translation>
     </message>
 </context>
+<context>
+    <name>calamares-sidebar</name>
+    <message>
+        <source>Se encriptares o disco, usa só letras sem acentos e números na frase-chave: o menu de arranque pede-a com o teclado americano.</source>
+        <translation>Se cifri il disco, usa solo lettere senza accenti e numeri nella passphrase: il menu di avvio la chiede con la tastiera americana.</translation>
+    </message>
+</context>
 </TS>

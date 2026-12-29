@@ -336,4 +336,11 @@
         <translation>Cuando termine, reinicia el ordenador y retira el USB. Novedades en github.com/tugatechlabDC</translation>
     </message>
 </context>
+<context>
+    <name>calamares-sidebar</name>
+    <message>
+        <source>Se encriptares o disco, usa só letras sem acentos e números na frase-chave: o menu de arranque pede-a com o teclado americano.</source>
+        <translation>Si cifras el disco, usa solo letras sin acentos y números en la contraseña: el menú de arranque la pide con el teclado estadounidense.</translation>
+    </message>
+</context>
 </TS>

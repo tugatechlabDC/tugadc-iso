@@ -26,7 +26,7 @@ Rectangle {
         // ao mudar de idioma o Calamares não avisa a lista: volta-se a carregar
         Connections {
             target: ViewManager
-            function onNextLabelChanged() { lista.model = null; lista.model = ViewManager }
+            function onNextLabelChanged() { lista.model = null; lista.model = ViewManager; aviso.vez++ }
         }
         Repeater {
             id: lista
@@ -51,7 +51,17 @@ Rectangle {
             }
         }
     }
+    // no passo dos discos: o GRUB pede a frase-chave antes de haver teclado português
     Text {
+        id: aviso
+        property int vez: 0
+        visible: ViewManager.currentStepIndex === 3
+        anchors { bottom: versao.top; bottomMargin: 14; left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 18 }
+        wrapMode: Text.WordWrap; color: C.barraTexto; font.pixelSize: 12
+        text: vez >= 0 ? qsTr("Se encriptares o disco, usa só letras sem acentos e números na frase-chave: o menu de arranque pede-a com o teclado americano.") : ""
+    }
+    Text {
+        id: versao
         anchors { bottom: parent.bottom; bottomMargin: 18; horizontalCenter: parent.horizontalCenter }
         text: "TUGADC " + Branding.string(Branding.Version); color: C.barraTexto; font.pixelSize: 12
     }

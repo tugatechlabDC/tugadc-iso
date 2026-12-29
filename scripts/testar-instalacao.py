@@ -10,6 +10,7 @@ T = '/var/tmp/vm-' + cenario; os.makedirs(T, exist_ok=True)
 disco = T + '/disco.img'
 UEFI = cenario == 'uefi'
 SENHA = 'lisboa-porto-26'   # conta que só existe nesta máquina virtual de teste
+FRASE = re.sub('[^A-Za-z0-9]', '', SENHA)  # o GRUB pede-a com o teclado americano
 falhas = []
 
 def corre(*a, **k): return sp.run(a, check=True, text=True, stdout=sp.PIPE, stderr=sp.STDOUT, **k).stdout
@@ -110,7 +111,7 @@ def abre_consola_de_testes():
     cam = None
     if cenario == 'cifrado':
         p = [x for x in sorted(glob.glob(l + 'p*')) if sp.run(['cryptsetup', 'isLuks', x]).returncode == 0][0]
-        corre('cryptsetup', 'open', p, 'teste', input=SENHA); dev, op = '/dev/mapper/teste', 'defaults'
+        corre('cryptsetup', 'open', p, 'teste', input=FRASE); dev, op = '/dev/mapper/teste', 'defaults'
     else:
         dev = [x.split()[0].split(':')[0] for x in corre('blkid', *sorted(glob.glob(l + 'p*'))).splitlines() if 'TYPE="btrfs"' in x][0]; op = 'subvol=/@'
     corre('mount', '-o', op, dev, T + '/m')
@@ -141,7 +142,7 @@ def instala():
         if cenario == 'cifrado':
             m.clica(914, 304, 2); m.tecla('down', 'ret'); time.sleep(4); m.foto('06a-ext4')
             m.clica(606, 635, 3); m.foto('06b-cifrar')
-            m.tecla('tab'); m.escreve(SENHA); m.tecla('tab'); m.escreve(SENHA); time.sleep(2)
+            m.tecla('tab'); m.escreve(FRASE); m.tecla('tab'); m.escreve(FRASE); time.sleep(2)
     m.foto('06-disco'); m.clica(*SEG, 6)
     m.clica(690, 263, 1); m.escreve('David Teste'); time.sleep(1); m.foto('07a-utilizador')
     m.clica(690, 439, 1); m.escreve(SENHA); m.clica(910, 439, 1); m.escreve(SENHA); time.sleep(3); m.foto('07-utilizador')
@@ -161,7 +162,7 @@ def instala():
 
 def arranca(nome):
     m = Maquina(False)
-    if cenario == 'cifrado': time.sleep(10); m.foto(nome + '-0-palavra-passe'); m.escreve(SENHA); m.tecla('ret'); time.sleep(25)
+    if cenario == 'cifrado': time.sleep(10); m.foto(nome + '-0-palavra-passe'); m.escreve(FRASE); m.tecla('ret'); time.sleep(25)
     else: time.sleep(9)
     m.foto(nome + '-1-menu'); m.tecla('ret')
     ok = m.consola(); verifica(nome + ': arranca', ok)
@@ -182,12 +183,12 @@ def main():
     diz(m.cmd('journalctl -b -p err --no-pager | tail -25; cat /sys/kernel/mm/transparent_hugepage/enabled; id davidt; ls -la /boot /boot/efi/EFI 2>/dev/null'))
     if cenario == 'bios':
         time.sleep(150)
-        r = m.cmd('free -m; ps -eo pss,args --sort=-pss | head -16 | cut -c1-110; echo CUPS=$(systemctl is-active cups.service); systemctl status cups.service cups.socket --no-pager -l | head -30; ss -xp | grep -i cups'); diz(r)
+        r = m.cmd('free -m; ps -eo pss,args --sort=-pss | head -16 | cut -c1-110; echo CUPS=$(systemctl is-active cups.service); systemctl status cups.service cups.socket --no-pager -l | head -30; ss -xp | grep -i cups; for i in $(ss -xp | grep cups.sock | awk "{print \\$8}"); do ss -xp | awk -v i=$i "\\$6==i"; done; grep -l libcups /proc/[0-9]*/maps | cut -d/ -f3 | xargs ps -o pid,args -p | cut -c1-120'); diz(r)
         verifica('impressão só a pedido', 'CUPS=inactive' in r); verifica('avisador do Discover desligado', 'DiscoverNotifier' not in r)
         m.cmd('u=$(id -u davidt); alias U="sudo -u davidt env XDG_RUNTIME_DIR=/run/user/$u DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$u/bus LANG=pt_PT.UTF-8"')
         U = 'sudo -u davidt env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus LANG=pt_PT.UTF-8 WAYLAND_DISPLAY=wayland-0 '
         m.cmd(f'({U} tugadc-avisos --mostrar 12 &) >/dev/null 2>&1', 5); time.sleep(4); m.foto('21-aviso-atualizacoes')
-        diz('avisos:', m.cmd(f'{U} systemctl --user list-timers --no-pager | cut -c1-120; {U} sh -c "tugadc-avisos; echo saida \$?"', 120))
+        diz('avisos:', m.cmd(f'{U} systemctl --user list-timers --no-pager | cut -c1-120; {U} sh -c "tugadc-avisos; echo saida \\$?"', 120))
         # ponto de restauro criado pelo apt, e recuperacao
         r = m.cmd('apt-get update -qq; apt-get install -y -q sl 2>&1 | tail -3; which sl /usr/games/sl; tugadc-pontos lista', 300); diz(r); verifica('ponto criado antes de instalar', 'Antes de instalar' in r)
         p = re.findall(r'(\S+)\t.*Antes de instalar', r); 

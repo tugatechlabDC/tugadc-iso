@@ -336,4 +336,11 @@
         <translation>Quando terminar, reinicie o computador e retire o pen drive. Novidades em github.com/tugatechlabDC</translation>
     </message>
 </context>
+<context>
+    <name>calamares-sidebar</name>
+    <message>
+        <source>Se encriptares o disco, usa só letras sem acentos e números na frase-chave: o menu de arranque pede-a com o teclado americano.</source>
+        <translation>Se criptografar o disco, use só letras sem acentos e números na frase secreta: o menu de inicialização a pede com o teclado americano.</translation>
+    </message>
+</context>
 </TS>

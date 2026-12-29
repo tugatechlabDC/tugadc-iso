@@ -337,6 +337,13 @@
     </message>
 </context>
 <context>
+    <name>calamares-sidebar</name>
+    <message>
+        <source>Se encriptares o disco, usa só letras sem acentos e números na frase-chave: o menu de arranque pede-a com o teclado americano.</source>
+        <translation>Se encriptares o disco, usa só letras sem acentos e números na frase-chave: o menu de arranque pede-a com o teclado americano.</translation>
+    </message>
+</context>
+<context>
     <name>Calamares::ProcessJob</name>
     <message>
         <source>Running command %1 in target system…</source>

@@ -336,4 +336,11 @@
         <translation>À la fin, redémarrez l'ordinateur et retirez la clé USB. Actualités sur github.com/tugatechlabDC</translation>
     </message>
 </context>
+<context>
+    <name>calamares-sidebar</name>
+    <message>
+        <source>Se encriptares o disco, usa só letras sem acentos e números na frase-chave: o menu de arranque pede-a com o teclado americano.</source>
+        <translation>Si vous chiffrez le disque : au démarrage, la phrase de passe se tape avec un clavier américain (QWERTY). Évitez accents et symboles, ainsi que A, Q, Z, W et M.</translation>
+    </message>
+</context>
 </TS>

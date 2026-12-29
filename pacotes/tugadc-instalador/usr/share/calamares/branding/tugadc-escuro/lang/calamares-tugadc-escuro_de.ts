@@ -336,4 +336,11 @@
         <translation>Starte danach den Computer neu und entferne den USB-Stick. Neues auf github.com/tugatechlabDC</translation>
     </message>
 </context>
+<context>
+    <name>calamares-sidebar</name>
+    <message>
+        <source>Se encriptares o disco, usa só letras sem acentos e números na frase-chave: o menu de arranque pede-a com o teclado americano.</source>
+        <translation>Bei Verschlüsselung: Das Startmenü fragt die Passphrase mit US-Tastatur ab. Nutze nur Buchstaben und Zahlen, ohne Umlaute, Y und Z.</translation>
+    </message>
+</context>
 </TS>
