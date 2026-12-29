@@ -9,6 +9,11 @@ on:
         required: false
         default: ""
 
+      cenario:
+        description: "Só um cenário: bios, uefi ou cifrado (vazio = todos)"
+        required: false
+        default: ""
+
 permissions:
   contents: write
   actions: read
@@ -20,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cenario: [bios, uefi, cifrado]
+        cenario: ${{ fromJSON(inputs.cenario && format('["{0}"]', inputs.cenario) || '["bios","uefi","cifrado"]') }}
     steps:
       - uses: actions/checkout@v4
       - name: Descarregar a ISO

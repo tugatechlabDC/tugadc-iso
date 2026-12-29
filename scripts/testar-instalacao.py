@@ -161,6 +161,10 @@ def instala():
     # guarda o registo do instalador num disco? fica no ecrã; desliga como uma pessoa faria
     m.clica(*SEG, 1); m.fim()
 
+def diagnostico(m, nome):
+    diz('### DIAGNÓSTICO', m.cmd('uptime; systemctl get-default; ls -l /etc/systemd/system/display-manager.service; systemctl status sddm plymouth-quit plymouth-quit-wait plymouth-start --no-pager -l | head -70; systemctl list-jobs --no-pager; journalctl -b -u sddm --no-pager | tail -30; loginctl seat-status seat0 --no-pager | head -40; loginctl show-seat seat0; ls -l /dev/dri; lsmod | grep -iE "drm|bochs|vga"; pgrep -a "sddm|Xorg|plymouth"; journalctl -b --no-pager | grep -iE "drm|seat|sddm|fb0|bochs|crypt" | tail -60; cat /proc/cmdline'))
+    diz('### MENU', m.cmd('locale -a | head; ls -l /usr/share/locale/pt*/LC_MESSAGES/grub.mo; env LC_ALL= LANG=pt_PT.UTF-8 LANGUAGE= gettext grub "Advanced options for %s"; grep -v "^#" /etc/default/grub; ls /etc/default/grub.d; cat /etc/dpkg/dpkg.cfg.d/* | grep -i locale'))
+
 def arranca(nome):
     m = Maquina(False)
     if cenario == 'cifrado': time.sleep(10); m.foto(nome + '-0-palavra-passe'); m.escreve(FRASE); m.tecla('ret'); time.sleep(25)
@@ -168,7 +172,12 @@ def arranca(nome):
     m.foto(nome + '-1-menu'); m.tecla('ret')
     ok = m.consola(); verifica(nome + ': arranca', ok)
     if not ok: m.foto(nome + '-erro'); return m
-    verifica(nome + ': ecrã de entrada', m.espera('pgrep -x sddm-greeter >/dev/null || pgrep -f sddm-greeter >/dev/null', 90)); time.sleep(6); m.foto(nome + '-2-entrada')
+    entrada = m.espera('pgrep -f sddm-greeter >/dev/null', 90); verifica(nome + ': ecrã de entrada', entrada)
+    if not entrada:
+        m.foto(nome + '-sem-entrada'); diagnostico(m, nome)
+        diz('### REINICIAR SDDM', m.cmd('systemctl restart sddm; sleep 15; pgrep -a "sddm|Xorg"; journalctl -b -u sddm --no-pager | tail -20', 60)); m.foto(nome + '-sddm-de-novo')
+        diz('### UDEV', m.cmd('udevadm trigger -s drm -s graphics; sleep 10; pgrep -a "sddm|Xorg"; loginctl show-seat seat0', 60)); m.foto(nome + '-udev')
+    time.sleep(6); m.foto(nome + '-2-entrada')
     m.escreve(SENHA); m.tecla('ret')
     verifica(nome + ': ambiente aberto', m.espera('pgrep plasmashell >/dev/null', 60)); time.sleep(25); m.foto(nome + '-3-ambiente')
     return m
