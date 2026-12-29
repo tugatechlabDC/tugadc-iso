@@ -1,22 +1,19 @@
-name: Medir memoria
+name: Consultar Debian
 on: { push: { branches: [medir-memoria] } }
-permissions: { contents: write, actions: read }
+permissions: { contents: read }
 jobs:
-  medir:
+  ver:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { modo: [so, thp, thpaviso, ptes, final, finalnada, hd] } }
+    container: debian:testing
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          sudo apt-get update -q; sudo apt-get install -yq qemu-system-x86 socat imagemagick xorriso
-          sudo chmod 666 /dev/kvm
-          gh run download 52428819040 -R ${{ github.repository }} -n tugadc-iso -D iso
-        env: { GH_TOKEN: "${{ github.token }}" }
-      - run: bash correr.sh ${{ matrix.modo }}
-      - if: always()
-        run: |
-          mkdir r; cp m/* r/; cd r; git init -q -b med-${{ matrix.modo }}
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .; git commit -qm medidas; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" med-${{ matrix.modo }}
+          sed -i 's/^Components: main$/Components: main contrib non-free-firmware/' /etc/apt/sources.list.d/debian.sources; apt-get update -qq
+          apt-cache policy calamares calamares-settings-debian grub-btrfs snapper timeshift grub-pc grub-efi-amd64 grub-efi-amd64-signed shim-signed kdialog cryptsetup-initramfs os-prober qml6-module-qtquick-effects plasma-print-manager btrfs-progs live-config | grep -E '^[a-z]|Cand'
+          apt-cache depends calamares | head -60
+          cd /tmp; apt-get download -qq calamares calamares-settings-debian grub-pc grub-efi-amd64 grub2-common grub-efi-amd64-signed cups-daemon print-manager plasma-discover live-config live-config-systemd 2>&1 | tail -1
+          for p in *.deb; do echo "=== $p"; dpkg-deb -c $p | awk '{print $6}' | grep -vE '/$|locale|/doc/|\.mo$|x86_64-efi/|i386-pc/' | head -90; done
+          for p in grub-pc grub-efi-amd64 cups-daemon calamares; do mkdir $p; dpkg-deb -e ${p}_*.deb $p; done
+          echo "=== POSTINST GRUB EFI"; cat grub-efi-amd64/postinst | sed -n '1,900p' | grep -nE 'bootloader_id|grub-install|install_devices|ucf|default/grub' | head -60
+          dpkg-deb -x calamares-settings-debian_*.deb csd; tail -n +1 csd/usr/share/calamares/helpers/* csd/etc/calamares/settings.conf | grep -v '^#'
+          mkdir g; dpkg-deb -x grub-efi-amd64-signed_*.deb g; for f in $(find g -name '*.signed'); do echo "== $f"; strings -n 12 $f 2>/dev/null | grep -E 'EFI/debian|cmdpath|prefix' | head; grep -aoE '[ -~]{0,200}EFI/debian[ -~]{0,200}' $f | head -5; done
+          dpkg-deb -x cups-daemon_*.deb c; cat c/usr/lib/systemd/system/cups.*
