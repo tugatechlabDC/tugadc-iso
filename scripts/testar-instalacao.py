@@ -118,6 +118,7 @@ def abre_consola_de_testes():
     g = T + '/m/boot/grub/grub.cfg'; s = open(g).read()
     shutil.copy(g, f'{pasta}/{cenario}-grub.cfg'); shutil.copy(T + '/m/etc/fstab', f'{pasta}/{cenario}-fstab.txt')
     for f in glob.glob(T + '/m/boot/grub/tugadc-pontos.cfg'): shutil.copy(f, pasta + f'/{cenario}-pontos.cfg')
+    if cenario == 'cifrado': diz(open(T + '/m/etc/crypttab').read(), corre('ls', '-la', T + '/m/'))
     verifica('kernel no menu', 'linux\t' in s); verifica('tema no menu', 'themes/tugadc' in s)
     if UEFI: verifica('Windows no menu', 'Windows' in s)
     s = re.sub(r'(?m)^(\s*linux\s.*)$', r'\1 systemd.debug_shell=ttyS0', s); open(g, 'w').write(s)
