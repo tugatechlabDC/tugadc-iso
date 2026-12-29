@@ -1,0 +1,12 @@
+{
+ "KPlugin": {
+  "Authors": [
+   {
+    "Name": "David Caixinha"
+   }
+  ],
+  "Id": "TUGADC-Torre-de-Belem-Claro",
+  "License": "CC-BY-SA-4.0",
+  "Name": "Torre de Belém (claro)"
+ }
+}

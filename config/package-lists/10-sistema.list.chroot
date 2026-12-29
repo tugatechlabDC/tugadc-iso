@@ -48,6 +48,26 @@ tugadc-visual
 tugadc-icones
 tugadc-widgets
 tugadc-definicoes
+tugadc-pontos
+# instalador: sai do sistema no fim da instalacao
+tugadc-instalador
+calamares
+# arranque do sistema instalado, com arranque seguro
+grub2-common
+grub-pc-bin
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+efibootmgr
+os-prober
+cryptsetup-initramfs
+xfsprogs
+f2fs-tools
+e2fsprogs
+# avisos de atualizacoes
+libnotify-bin
+packagekit-tools
+kdialog
 # memoria comprimida
 systemd-zram-generator
 # microcodigo do processador

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Pontos de restauro: a lista esta num ficheiro a parte, que muda sem refazer o menu todo
+set -e
+case "$(findmnt -no FSTYPE / 2>/dev/null)" in btrfs) ;; *) exit 0 ;; esac
+case "$(sed -n 's/^LANG=//p' /etc/default/locale 2>/dev/null | tr -d '"')" in
+    pt_BR*) t="Pontos de restauração" ;;
+    es*) t="Puntos de restauración" ;;
+    fr*) t="Points de restauration" ;;
+    it*) t="Punti di ripristino" ;;
+    de*) t="Wiederherstellungspunkte" ;;
+    en*) t="Restore points" ;;
+    *) t="Pontos de restauro" ;;
+esac
+cat <<FIM
+if [ -s "\${prefix}/tugadc-pontos.cfg" ]; then
+    submenu "$t" --class recovery {
+        source "\${prefix}/tugadc-pontos.cfg"
+    }
+fi
+FIM

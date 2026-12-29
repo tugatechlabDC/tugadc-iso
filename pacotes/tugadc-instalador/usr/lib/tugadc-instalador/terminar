@@ -1,0 +1,23 @@
+#!/bin/bash
+# Corre dentro do sistema instalado, no fim
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+cp "$0" /tmp/terminar.copia 2>/dev/null
+if [ "${1:-}" != copia ]; then exec bash /tmp/terminar.copia copia; fi
+rm -f /tmp/terminar.copia
+
+tugadc-visual ativar grub || update-grub
+
+# O arranque seguro usa o GRUB assinado do Debian, que procura o menu em EFI/debian
+if [ -d /sys/firmware/efi ] && [ -e /boot/efi/EFI/tugadc/grub.cfg ] && [ ! -e /boot/efi/EFI/debian/grub.cfg ]; then
+    mkdir -p /boot/efi/EFI/debian
+    cp /boot/efi/EFI/tugadc/grub.cfg /boot/efi/EFI/debian/grub.cfg
+fi
+
+# o instalador ja nao faz falta
+apt-get -y purge tugadc-instalador calamares 2>&1 | tail -n 2
+apt-get -y autoremove --purge 2>&1 | tail -n 2
+rm -rf /usr/share/tugadc/instalador
+
+# primeiro ponto de restauro
+if tugadc-pontos suporta; then tugadc-pontos criar "Instalação inicial" || true; fi
+exit 0

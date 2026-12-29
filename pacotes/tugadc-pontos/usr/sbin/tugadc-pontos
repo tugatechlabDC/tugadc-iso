@@ -1,0 +1,143 @@
+#!/bin/bash
+# Pontos de restauro da TUGADC. So funciona em Btrfs com o sistema em /@.
+# Os documentos (/home, em /@home) nunca sao alterados.
+set -u
+MAX=10
+TOPO=/run/tugadc-pontos/disco
+MARCA=/run/tugadc-pontos/ultimo
+
+ajuda() { cat <<'FIM'
+Uso: sudo tugadc-pontos COMANDO
+
+  criar [DESCRIÇÃO]   guarda um ponto agora
+  lista               mostra os pontos (do mais novo para o mais antigo)
+  restaurar PONTO     volta o sistema a esse ponto (depois é preciso reiniciar)
+  apagar PONTO        apaga um ponto
+  atual               diz se o sistema arrancou a partir de um ponto
+FIM
+}
+diz() { printf '%s\n' "$*"; }
+erro() { printf 'Erro: %s\n' "$*" >&2; exit 1; }
+
+raizsub() { findmnt -no FSROOT / 2>/dev/null; }
+suporta() {
+    [ "$(findmnt -no FSTYPE / 2>/dev/null)" = btrfs ] || return 1
+    case "$(raizsub)" in /@|/@pontos/*) return 0 ;; *) return 1 ;; esac
+}
+montar() {
+    mkdir -p "$TOPO"
+    mountpoint -q "$TOPO" || mount -o subvolid=5 "$(findmnt -no SOURCE / | sed 's/\[.*//')" "$TOPO" || erro "não consegui abrir o disco."
+    mkdir -p "$TOPO/@pontos"
+    trap 'umount "$TOPO" 2>/dev/null' EXIT
+}
+novonome() { # nunca repete um nome que ja exista
+    local n
+    while n=$(date +%Y-%m-%d_%H-%M-%S); [ -e "$TOPO/@pontos/$n" ]; do sleep 1; done
+    echo "$n"
+}
+nomes() { find "$TOPO/@pontos" -mindepth 1 -maxdepth 1 -type d -name '20*' -printf '%f\n' | sort -r; }
+info() { sed -n "s/^$2=//p" "$TOPO/@pontos/$1.info" 2>/dev/null; }
+
+# o fstab de cada copia tem de apontar para a propria copia
+fstab_para() { # pasta subvolume
+    sed -i -E "s#^([^[:space:]\#]+[[:space:]]+/[[:space:]]+btrfs[[:space:]]+[^[:space:]]*)subvol=/?@[^,[:space:]]*#\1subvol=$2#" "$1/etc/fstab"
+}
+
+menu() { # entradas do menu de arranque
+    [ -d "$TOPO/@/boot/grub" ] || return 0
+    local cfg="$TOPO/@/boot/grub/tugadc-pontos.cfg" uuid p k v i cmd
+    uuid=$(findmnt -no UUID /)
+    # as mesmas opcoes de arranque do sistema (por exemplo, disco encriptado)
+    cmd=$(grep -m 1 -E '^[[:space:]]*linux[[:space:]]' "$TOPO/@/boot/grub/grub.cfg" 2>/dev/null | tr -s ' \t' '\n\n' | sed 1,3d \
+        | grep -vE '^(root|rootflags|initrd)=|^r[ow]$|^$' | tr '\n' ' ')
+    [ -n "$cmd" ] || cmd="quiet splash"
+    {
+        echo "# Criado por tugadc-pontos"
+        for p in $(nomes); do
+            k=$(find "$TOPO/@pontos/$p/boot" -maxdepth 1 -name 'vmlinuz-*' -printf '%f\n' | sort -V | tail -n 1)
+            [ -n "$k" ] || continue
+            v=${k#vmlinuz-}; i="initrd.img-$v"
+            [ -e "$TOPO/@pontos/$p/boot/$i" ] || continue
+            cat <<FIM
+menuentry "$(info "$p" titulo | tr -d '"$\\`')" --class tugadc {
+    insmod btrfs
+    search --no-floppy --fs-uuid --set=root $uuid
+    linux /@pontos/$p/boot/$k root=UUID=$uuid ro rootflags=subvol=@pontos/$p $cmd
+    initrd /@pontos/$p/boot/$i
+}
+FIM
+        done
+    } > "$cfg.novo" && mv "$cfg.novo" "$cfg"
+    [ -n "$(nomes)" ] || rm -f "$cfg"
+}
+
+apagar1() {
+    btrfs subvolume delete --recursive "$TOPO/@pontos/$1" >/dev/null 2>&1 \
+        || btrfs subvolume delete "$TOPO/@pontos/$1" >/dev/null || return 1
+    rm -f "$TOPO/@pontos/$1.info"
+}
+limpar() { # guarda os $MAX mais novos; nunca apaga o que esta a ser usado
+    local p n=0
+    for p in $(nomes); do
+        n=$((n + 1))
+        [ "$n" -le "$MAX" ] || [ "$(raizsub)" = "/@pontos/$p" ] || apagar1 "$p"
+    done
+}
+criar() {
+    local livre p d
+    livre=$(df --output=avail -B 1M / | tail -n 1)
+    [ "$livre" -ge 3000 ] || erro "há menos de 3 GB livres; não criei o ponto."
+    p=$(novonome); d="${1:-Criado à mão}"
+    btrfs subvolume snapshot "$TOPO$(raizsub)" "$TOPO/@pontos/$p" >/dev/null || erro "não consegui criar o ponto."
+    fstab_para "$TOPO/@pontos/$p" "/@pontos/$p"
+    printf 'titulo=%s - %s\ndescricao=%s\n' "$(date '+%d/%m/%Y %H:%M')" "$d" "$d" > "$TOPO/@pontos/$p.info"
+    limpar; menu; sync -f "$TOPO"
+    diz "$p"
+}
+restaurar() {
+    local p="$1" antigo
+    [ -d "$TOPO/@pontos/$p" ] || erro "o ponto $p não existe."
+    antigo=$(novonome)
+    # o sistema de agora tambem fica guardado, para se poder voltar atras
+    mv "$TOPO/@" "$TOPO/@pontos/$antigo" || erro "não consegui guardar o sistema atual."
+    if ! btrfs subvolume snapshot "$TOPO/@pontos/$p" "$TOPO/@" >/dev/null; then
+        mv "$TOPO/@pontos/$antigo" "$TOPO/@"; erro "não consegui restaurar; ficou tudo como estava."
+    fi
+    fstab_para "$TOPO/@" "/@"
+    fstab_para "$TOPO/@pontos/$antigo" "/@pontos/$antigo"
+    printf 'titulo=%s - %s\ndescricao=%s\n' "$(date '+%d/%m/%Y %H:%M')" "Antes de restaurar" "Antes de restaurar" > "$TOPO/@pontos/$antigo.info"
+    menu; sync -f "$TOPO"
+    diz "Sistema restaurado para $p. Reinicia o computador."
+}
+
+com="${1:-}"; [ $# -eq 0 ] || shift
+case "$com" in
+    ""|-h|--help|ajuda) ajuda; exit 0 ;;
+    suporta) suporta; exit ;;
+    atual) case "$(raizsub)" in /@pontos/*) basename "$(raizsub)" ;; *) exit 1 ;; esac; exit 0 ;;
+esac
+[ "$(id -u)" -eq 0 ] || erro "este comando precisa de sudo."
+if [ "$com" = auto ]; then
+    # chamado pelo apt antes de cada operacao: um ponto de cada vez, e nunca faz falhar o apt
+    suporta && [ "$(raizsub)" = /@ ] && [ ! -d /run/live/medium ] || exit 0
+    mkdir -p /run/tugadc-pontos
+    [ -z "$(find "$MARCA" -mmin -20 2>/dev/null)" ] || exit 0
+    touch "$MARCA"
+    ( montar; criar "Antes de instalar ou atualizar" ) >/dev/null 2>&1
+    exit 0
+fi
+suporta || erro "os pontos de restauro precisam do sistema instalado em Btrfs."
+mkdir -p /run/tugadc-pontos
+exec 9> /run/tugadc-pontos/trinco; flock -w 60 9 || erro "já está outra operação a decorrer."
+montar
+case "$com" in
+    criar) criar "${*:-Criado à mão}" ;;
+    lista) for p in $(nomes); do printf '%s\t%s\n' "$p" "$(info "$p" titulo)"; done ;;
+    restaurar) [ $# -eq 1 ] || erro "diz qual é o ponto."; restaurar "$1" ;;
+    apagar)
+        [ $# -eq 1 ] && [ -d "$TOPO/@pontos/$1" ] || erro "esse ponto não existe."
+        [ "$(raizsub)" != "/@pontos/$1" ] || erro "esse ponto está a ser usado."
+        apagar1 "$1" || erro "não consegui apagar."; menu ;;
+    menu) menu ;;
+    *) ajuda; exit 1 ;;
+esac

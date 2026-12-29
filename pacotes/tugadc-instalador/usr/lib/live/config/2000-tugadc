@@ -1,0 +1,10 @@
+#!/bin/sh
+# Definicoes que so existem na sessao da pen (nao passam para o sistema instalado)
+. /lib/live/config.sh 2>/dev/null || true
+echo -n " tugadc"
+x=/usr/share/tugadc/xdg
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$x/kscreenlockerrc"
+for p in AC Battery LowBattery; do
+    printf '[%s][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n\n[%s][SuspendAndShutdown]\nAutoSuspendAction=0\n\n' "$p" "$p"
+done > "$x/powerdevilrc"
+mkdir -p /var/lib/live/config; touch /var/lib/live/config/tugadc

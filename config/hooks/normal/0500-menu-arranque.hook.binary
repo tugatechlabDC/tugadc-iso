@@ -19,13 +19,13 @@ cp -r ../tema-grub boot/grub/themes/tugadc
 COMUM="boot=live components username=tugadc user-fullname=TUGADC hostname=tugadc quiet splash loglevel=3"
 
 # codigo | nome | teclado | fuso | textos do menu
-IDIOMAS='pt_PT|Português (Portugal)|pt|Europe/Lisbon|Experimentar a TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se a pen ou o DVD está em bom estado|Definições da placa-mãe (UEFI)|Desligar
-pt_BR|Português (Brasil)|br|America/Sao_Paulo|Experimentar a TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se o pen drive ou o DVD está em bom estado|Configurações da placa-mãe (UEFI)|Desligar
-es_ES|Español|es|Europe/Madrid|Probar TUGADC|Elija el idioma|Modo gráfico seguro|Comprobar si el USB o el DVD está en buen estado|Configuración de la placa base (UEFI)|Apagar
-fr_FR|Français|fr|Europe/Paris|Essayer TUGADC|Choisir la langue|Mode graphique sans échec|Vérifier la clé USB ou le DVD|Paramètres de la carte mère (UEFI)|Éteindre
-en_US|English|us|Etc/UTC|Try TUGADC|Choose your language|Safe graphics mode|Check the USB drive or DVD for errors|Motherboard settings (UEFI)|Shut down
-it_IT|Italiano|it|Europe/Rome|Prova TUGADC|Scegli la lingua|Modalità grafica sicura|Verifica la chiavetta USB o il DVD|Impostazioni della scheda madre (UEFI)|Spegni
-de_DE|Deutsch|de|Europe/Berlin|TUGADC ausprobieren|Sprache wählen|Sicherer Grafikmodus|USB-Stick oder DVD überprüfen|Mainboard-Einstellungen (UEFI)|Ausschalten'
+IDIOMAS='pt_PT|Português (Portugal)|pt|Europe/Lisbon|Experimentar a TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se a pen ou o DVD está em bom estado|Definições da placa-mãe (UEFI)|Desligar|Instalar a TUGADC
+pt_BR|Português (Brasil)|br|America/Sao_Paulo|Experimentar a TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se o pen drive ou o DVD está em bom estado|Configurações da placa-mãe (UEFI)|Desligar|Instalar a TUGADC
+es_ES|Español|es|Europe/Madrid|Probar TUGADC|Elija el idioma|Modo gráfico seguro|Comprobar si el USB o el DVD está en buen estado|Configuración de la placa base (UEFI)|Apagar|Instalar TUGADC
+fr_FR|Français|fr|Europe/Paris|Essayer TUGADC|Choisir la langue|Mode graphique sans échec|Vérifier la clé USB ou le DVD|Paramètres de la carte mère (UEFI)|Éteindre|Installer TUGADC
+en_US|English|us|Etc/UTC|Try TUGADC|Choose your language|Safe graphics mode|Check the USB drive or DVD for errors|Motherboard settings (UEFI)|Shut down|Install TUGADC
+it_IT|Italiano|it|Europe/Rome|Prova TUGADC|Scegli la lingua|Modalità grafica sicura|Verifica la chiavetta USB o il DVD|Impostazioni della scheda madre (UEFI)|Spegni|Installa TUGADC
+de_DE|Deutsch|de|Europe/Berlin|TUGADC ausprobieren|Sprache wählen|Sicherer Grafikmodus|USB-Stick oder DVD überprüfen|Mainboard-Einstellungen (UEFI)|Ausschalten|TUGADC installieren'
 
 arranque() { # titulo opcoes icone
     cat <<FIM
@@ -61,18 +61,19 @@ export gfxpayload
 # portugues de Portugal, se nada for escolhido
 if [ -z "$idioma" ]; then set idioma=pt_PT; fi
 FIM
-echo "$IDIOMAS" | while IFS='|' read -r cod nome tec fuso exp esc seg ver uefi des; do
+echo "$IDIOMAS" | while IFS='|' read -r cod nome tec fuso exp esc seg ver uefi des ins; do
     cat <<FIM
 if [ "\$idioma" = "$cod" ]; then
     set nome="$nome"; set teclado="$tec"; set fuso="$fuso"
     set t_exp="$exp"; set t_idi="$esc"; set t_seg="$seg"
-    set t_ver="$ver"; set t_uefi="$uefi"; set t_des="$des"
+    set t_ver="$ver"; set t_uefi="$uefi"; set t_des="$des"; set t_ins="$ins"
 fi
 FIM
 done
 echo 'export idioma teclado fuso'
 echo
 arranque "\$t_exp $VERSAO - \$nome" "" tugadc
+arranque '$t_ins' tugadc.instalar install
 echo 'if [ "$idioma" = "en_US" ]; then set t_menu="$t_idi"; else set t_menu="$t_idi / Language"; fi'
 echo 'submenu "$t_menu" --class idioma {'
 echo "$IDIOMAS" | while IFS='|' read -r cod nome resto; do

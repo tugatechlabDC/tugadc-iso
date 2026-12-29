@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Instala a TUGADC numa máquina virtual, como faria uma pessoa, e verifica o resultado.
+Uso: sudo testar-instalacao.py ISO CENARIO PASTA
+Cenários: bios (apagar o disco, Btrfs), uefi (ao lado do Windows, arranque seguro), cifrado (ext4 encriptado)"""
+import glob, json, os, re, shutil, socket, subprocess as sp, sys, time
+
+iso, cenario, pasta = sys.argv[1:4]
+os.makedirs(pasta, exist_ok=True)
+T = '/var/tmp/vm-' + cenario; os.makedirs(T, exist_ok=True)
+disco = T + '/disco.img'
+UEFI = cenario == 'uefi'
+SENHA = 'lisboa-porto-26'   # conta que só existe nesta máquina virtual de teste
+falhas = []
+
+def corre(*a, **k): return sp.run(a, check=True, text=True, stdout=sp.PIPE, stderr=sp.STDOUT, **k).stdout
+def diz(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
+def verifica(nome, ok, extra=''):
+    diz(('OK    ' if ok else 'FALHA ') + nome, extra)
+    if not ok: falhas.append(nome)
+
+class Maquina:
+    def __init__(s, cd):
+        for f in ('qmp', 'serie'):
+            if os.path.exists(f'{T}/{f}'): os.remove(f'{T}/{f}')
+        a = ['qemu-system-x86_64', '-machine', 'q35' + (',smm=on' if UEFI else ''), '-accel', 'kvm', '-cpu', 'host', '-smp', '4', '-m', '8192',
+             '-vga', 'none', '-device', 'VGA,vgamem_mb=64,xres=1920,yres=1080', '-display', 'none', '-nic', 'user,model=virtio-net-pci',
+             '-device', 'qemu-xhci', '-device', 'usb-tablet', '-drive', f'file={disco},format=raw,if=virtio,cache=unsafe',
+             '-qmp', f'unix:{T}/qmp,server,nowait', '-serial', f'unix:{T}/serie,server,nowait']
+        if UEFI:
+            a += ['-global', 'driver=cfi.pflash01,property=secure,value=on',
+                  '-drive', 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.ms.fd', '-drive', f'if=pflash,format=raw,file={T}/vars.fd']
+        a += ['-cdrom', iso, '-boot', 'd'] if cd else ['-boot', 'c']
+        s.p = sp.Popen(a, stderr=sp.STDOUT, stdout=open(f'{pasta}/{cenario}-qemu.txt', 'a'))
+        for _ in range(50):
+            time.sleep(0.3)
+            if os.path.exists(T + '/serie') and os.path.exists(T + '/qmp'): break
+        s.q = socket.socket(socket.AF_UNIX); s.q.connect(T + '/qmp'); s.f = s.q.makefile('rw')
+        s.f.readline(); s.qmp('qmp_capabilities')
+        s.s = socket.socket(socket.AF_UNIX); s.s.connect(T + '/serie'); s.s.settimeout(1); s.log = ''
+    def qmp(s, c, **a):
+        s.f.write(json.dumps({'execute': c, 'arguments': a}) + '\n'); s.f.flush()
+        while True:
+            r = json.loads(s.f.readline())
+            if 'return' in r or 'error' in r: return r
+    def foto(s, nome):
+        s.qmp('screendump', filename=T + '/f.ppm'); time.sleep(0.6)
+        corre('convert', T + '/f.ppm', f'{pasta}/{cenario}-{nome}.png')
+    def clica(s, x, y, espera=3):
+        s.qmp('input-send-event', events=[{'type': 'abs', 'data': {'axis': 'x', 'value': int(x * 32767 / 1920)}}, {'type': 'abs', 'data': {'axis': 'y', 'value': int(y * 32767 / 1080)}}])
+        time.sleep(0.5)
+        for d in (True, False):
+            s.qmp('input-send-event', events=[{'type': 'btn', 'data': {'down': d, 'button': 'left'}}]); time.sleep(0.12)
+        time.sleep(espera)
+    def tecla(s, *ks):
+        for k in ks:
+            s.qmp('send-key', keys=[{'type': 'qcode', 'data': c} for c in k.split('-')]); time.sleep(0.12)
+    def escreve(s, t):  # teclado português
+        m = {' ': 'spc', '-': 'slash', '.': 'dot', '/': 'shift-7'}
+        s.tecla(*[m.get(c, 'shift-' + c.lower() if c.isupper() else c) for c in t])
+    def le(s, t):
+        f = time.time() + t; b = ''
+        while time.time() < f:
+            try: b += s.s.recv(65536).decode('utf8', 'replace')
+            except socket.timeout: pass
+        s.log += b; return b
+    def cmd(s, c, t=60):  # na consola de testes (porta série)
+        m = 'FIM%d' % int(time.time() * 1000)
+        s.s.sendall((c + f'; echo {m[:3]}""{m[3:]}\n').encode()); b = ''; f = time.time() + t
+        while m not in b and time.time() < f:
+            try: b += s.s.recv(65536).decode('utf8', 'replace')
+            except socket.timeout: pass
+        s.log += b
+        return re.sub(r'\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07]*\x07', '', b.replace('\r', '')).replace(m, '').strip()
+    def consola(s, t=150):
+        f = time.time() + t
+        while time.time() < f:
+            if 'uid=0' in s.cmd('id', 5): s.cmd('stty -echo cols 200; export PS1= TERM=dumb PAGER=cat', 5); s.le(1); return True
+        return False
+    def espera(s, c, t):
+        f = time.time() + t
+        while time.time() < f:
+            if 'SIM' in s.cmd(f'if {c}; then echo S""IM; fi', 15): return True
+            time.sleep(3)
+        return False
+    def fim(s):
+        try: s.qmp('quit')
+        except Exception: pass
+        try: s.p.wait(20)
+        except Exception: s.p.kill()
+
+def prepara():
+    corre('truncate', '-s', '60G', disco)
+    if not UEFI: return
+    shutil.copy('/usr/share/OVMF/OVMF_VARS_4M.ms.fd', T + '/vars.fd')
+    # um disco com o aspeto de um Windows instalado
+    corre('sfdisk', '-q', disco, input='label: gpt\nsize=300M,type=U,name=EFI\nsize=16M,type=E3C9E316-0B5C-4DB8-817D-F92DF00215AE\ntype=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7,name=Windows\n')
+    l = corre('losetup', '-Pf', '--show', disco).strip(); time.sleep(1)
+    corre('mkfs.vfat', '-F32', '-n', 'SYSTEM', l + 'p1'); corre('mkfs.ntfs', '-Q', '-L', 'Windows', l + 'p3')
+    os.makedirs(T + '/m', exist_ok=True)
+    corre('mount', l + 'p1', T + '/m'); os.makedirs(T + '/m/EFI/Microsoft/Boot')
+    shutil.copy('/bin/ls', T + '/m/EFI/Microsoft/Boot/bootmgfw.efi'); open(T + '/m/EFI/Microsoft/Boot/BCD', 'wb').write('BCD'.encode('utf-16'))
+    corre('umount', T + '/m'); corre('mount', '-t', 'ntfs-3g', l + 'p3', T + '/m'); os.makedirs(T + '/m/Users/David')
+    open(T + '/m/Users/David/foto.bin', 'wb').write(os.urandom(50_000_000))
+    prepara.soma = corre('md5sum', T + '/m/Users/David/foto.bin').split()[0]
+    corre('umount', T + '/m'); corre('losetup', '-d', l)
+
+def abre_consola_de_testes():
+    """acrescenta uma consola na porta série ao arranque do sistema instalado, para o verificar"""
+    l = corre('losetup', '-Pf', '--show', disco).strip(); time.sleep(1.5); os.makedirs(T + '/m', exist_ok=True)
+    cam = None
+    if cenario == 'cifrado':
+        p = [x for x in sorted(glob.glob(l + 'p*')) if sp.run(['cryptsetup', 'isLuks', x]).returncode == 0][0]
+        corre('cryptsetup', 'open', p, 'teste', input=SENHA); dev, op = '/dev/mapper/teste', 'defaults'
+    else:
+        dev = [x.split()[0].split(':')[0] for x in corre('blkid', *sorted(glob.glob(l + 'p*'))).splitlines() if 'TYPE="btrfs"' in x][0]; op = 'subvol=/@'
+    corre('mount', '-o', op, dev, T + '/m')
+    g = T + '/m/boot/grub/grub.cfg'; s = open(g).read()
+    shutil.copy(g, f'{pasta}/{cenario}-grub.cfg'); shutil.copy(T + '/m/etc/fstab', f'{pasta}/{cenario}-fstab.txt')
+    for f in glob.glob(T + '/m/boot/grub/tugadc-pontos.cfg'): shutil.copy(f, pasta + f'/{cenario}-pontos.cfg')
+    verifica('kernel no menu', 'linux\t' in s); verifica('tema no menu', 'themes/tugadc' in s)
+    if UEFI: verifica('Windows no menu', 'Windows' in s)
+    s = re.sub(r'(?m)^(\s*linux\s.*)$', r'\1 systemd.debug_shell=ttyS0', s); open(g, 'w').write(s)
+    corre('umount', T + '/m')
+    if UEFI:
+        corre('mount', '-t', 'ntfs-3g', '-o', 'ro', l + 'p3', T + '/m')
+        verifica('ficheiros do Windows intactos', corre('md5sum', T + '/m/Users/David/foto.bin').split()[0] == prepara.soma); corre('umount', T + '/m')
+        corre('mount', '-o', 'ro', l + 'p1', T + '/m'); diz(corre('find', T + '/m/EFI', '-type', 'f')); corre('umount', T + '/m')
+    if cenario == 'cifrado': corre('cryptsetup', 'close', 'teste')
+    corre('losetup', '-d', l)
+
+SEG = (1325, 868)
+def instala():
+    m = Maquina(True)
+    time.sleep(9); m.foto('01-menu-da-pen'); m.tecla('down'); time.sleep(0.7); m.foto('02-instalar'); m.tecla('ret')
+    time.sleep(100); m.foto('03-boas-vindas')
+    m.clica(*SEG, 5); m.foto('04-local'); m.clica(*SEG, 5); m.foto('05-teclado'); m.clica(*SEG, 9)
+    if UEFI:
+        m.clica(606, 246, 5); m.clica(1119, 709, 5)
+    else:
+        m.clica(606, 246, 5)
+        if cenario == 'cifrado':
+            m.clica(914, 304, 2); m.tecla('down', 'ret'); time.sleep(4); m.foto('06a-ext4')
+            m.clica(606, 673, 3); m.foto('06b-cifrar')
+            m.clica(850, 673, 1); m.escreve(SENHA); m.clica(1150, 673, 1); m.escreve(SENHA); time.sleep(2)
+    m.foto('06-disco'); m.clica(*SEG, 6)
+    m.clica(690, 263, 1); m.escreve('David Teste'); time.sleep(1); m.foto('07a-utilizador')
+    m.clica(690, 439, 1); m.escreve(SENHA); m.clica(910, 439, 1); m.escreve(SENHA); time.sleep(3); m.foto('07-utilizador')
+    m.clica(*SEG, 6); m.foto('08-resumo'); m.clica(*SEG, 4); m.foto('09-confirmar'); m.tecla('alt-i'); time.sleep(25); m.foto('10-a-instalar')
+    ini = time.time(); antes = None; iguais = 0
+    # os banners mudam a cada 14 s; quando o ecrã pára, acabou (ou deu erro)
+    while time.time() - ini < 1500:
+        time.sleep(35); m.foto('11-fim'); b = corre('convert', f'{pasta}/{cenario}-11-fim.png', '-crop', '1100x640+400+180', '-resize', '64x64!', 'rgb:-') if False else sp.run(['convert', f'{pasta}/{cenario}-11-fim.png', '-crop', '1100x640+400+180', '-resize', '64x64!', '-depth', '8', 'rgb:-'], stdout=sp.PIPE).stdout
+        n = int((time.time() - ini) / 35)
+        if n in (2, 4): m.foto(f'10-a-instalar-{n}')
+        iguais = iguais + 1 if b == antes else 0; antes = b
+        if iguais >= 2: break
+    diz('instalação: %d s' % (time.time() - ini + 25))
+    m.foto('11-fim')
+    # guarda o registo do instalador num disco? fica no ecrã; desliga como uma pessoa faria
+    m.clica(*SEG, 1); m.fim()
+
+def arranca(nome):
+    m = Maquina(False)
+    if cenario == 'cifrado': time.sleep(10); m.foto(nome + '-0-palavra-passe'); m.escreve(SENHA); m.tecla('ret'); time.sleep(25)
+    else: time.sleep(9)
+    m.foto(nome + '-1-menu'); m.tecla('ret')
+    ok = m.consola(); verifica(nome + ': arranca', ok)
+    if not ok: m.foto(nome + '-erro'); return m
+    verifica(nome + ': ecrã de entrada', m.espera('pgrep -x sddm-greeter >/dev/null || pgrep -f sddm-greeter >/dev/null', 90)); time.sleep(6); m.foto(nome + '-2-entrada')
+    m.escreve(SENHA); m.tecla('ret')
+    verifica(nome + ': ambiente aberto', m.espera('pgrep plasmashell >/dev/null', 60)); time.sleep(25); m.foto(nome + '-3-ambiente')
+    return m
+
+def main():
+    prepara(); instala()
+    try: abre_consola_de_testes()
+    except Exception as e: verifica('sistema instalado no disco', False, str(e) + str(getattr(e, 'output', ''))); return
+    m = arranca('20-primeiro')
+    r = m.cmd('. /etc/os-release; echo $PRETTY_NAME; findmnt -no FSTYPE,SOURCE /; systemctl is-system-running --wait; systemctl --failed --no-legend --plain; dpkg -l | grep -E "live-|calamares|tugadc|grub-" | cut -c1-70; mokutil --sb-state 2>/dev/null; cat /etc/default/keyboard | grep LAYOUT; cat /etc/default/locale; cat /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null | head; swapon', 120); diz(r)
+    verifica('nome do sistema', 'TUGADC' in r); verifica('sem serviços a falhar', '.service' not in r.split('dpkg')[0].split('\nii')[0]); verifica('instalador retirado', 'calamares' not in r and 'live-boot' not in r)
+    diz(m.cmd('journalctl -b -p err --no-pager | tail -25; cat /sys/kernel/mm/transparent_hugepage/enabled; id davidt; ls -la /boot /boot/efi/EFI 2>/dev/null'))
+    if cenario == 'bios':
+        time.sleep(150)
+        diz(m.cmd('free -m; systemctl is-active cups.service cups.socket; ps -eo pss,args --sort=-pss | head -14 | cut -c1-110'))
+        m.cmd('u=$(id -u davidt); alias U="sudo -u davidt env XDG_RUNTIME_DIR=/run/user/$u DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$u/bus LANG=pt_PT.UTF-8"')
+        U = 'sudo -u davidt env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus LANG=pt_PT.UTF-8 WAYLAND_DISPLAY=wayland-0 '
+        m.cmd(f'({U} tugadc-avisos --mostrar 12 &) >/dev/null 2>&1', 5); time.sleep(4); m.foto('21-aviso-atualizacoes')
+        diz('avisos:', m.cmd(f'{U} systemctl --user list-timers --no-pager | cut -c1-120; {U} sh -c "time pkcon --plain --noninteractive get-updates | tail -5"', 120))
+        # ponto de restauro criado pelo apt, e recuperacao
+        r = m.cmd('apt-get update -qq; apt-get install -y -q sl 2>&1 | tail -3; which sl /usr/games/sl; tugadc-pontos lista', 300); diz(r); verifica('ponto criado antes de instalar', 'Antes de instalar' in r)
+        p = re.findall(r'(\S+)\t.*Antes de instalar', r); 
+        m.cmd(f'({U} tugadc-pontos-janela &) >/dev/null 2>&1', 5); time.sleep(6); m.foto('22-pontos-janela')
+        m.cmd('sync; systemctl poweroff', 5); time.sleep(20); m.fim()
+        # arrancar a partir do ponto, pelo menu
+        m = Maquina(False); time.sleep(9); m.tecla('up'); time.sleep(1); m.foto('30-menu-pontos'); m.tecla('ret'); time.sleep(1.5); m.foto('31-lista-de-pontos'); m.tecla('ret')
+        ok = m.consola(60); 
+        if not ok: m.foto('32-ponto'); time.sleep(60)
+        m.foto('32-ponto'); r = m.cmd('tugadc-pontos atual; ls /usr/games/sl; findmnt -no SOURCE /') if ok else ''; diz('arranque pelo ponto:', r)
+        if ok and p:
+            m.espera('pgrep -f sddm-greeter >/dev/null', 60); time.sleep(5); m.escreve(SENHA); m.tecla('ret'); time.sleep(40); m.foto('33-pergunta')
+            r = m.cmd(f'tugadc-pontos restaurar {p[0]}; tugadc-pontos lista', 60); diz(r); m.cmd('sync; systemctl poweroff', 5); time.sleep(20)
+        m.fim()
+        abre_consola_de_testes(); m = arranca('40-restaurado'); r = m.cmd('findmnt -no FSROOT /; ls /usr/games/sl 2>&1; systemctl --failed --no-legend --plain; tugadc-pontos lista'); diz(r)
+        verifica('sistema recuperado', '/@\n' in r + '\n' and 'No such file' in r)
+    else:
+        diz(m.cmd('free -m; tugadc-pontos lista; efibootmgr 2>/dev/null; lsblk -f')); m.foto('25-fim')
+    open(f'{pasta}/{cenario}-serie.txt', 'w').write(m.log); m.fim()
+
+try: main()
+finally:
+    diz('FALHAS:', falhas or 'nenhuma')
+    sp.run(['chmod', '-R', 'a+rwX', pasta])
+sys.exit(1 if falhas else 0)

@@ -1,0 +1,10 @@
+[Unit]
+Description=Avisar quando há atualizações
+ConditionPathExists=!/run/live/medium
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/tugadc-avisos
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=30min

@@ -1,0 +1,32 @@
+---
+componentName: tugadc-escuro
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1120px,720px
+windowPlacement: center
+sidebar: qml
+navigation: widget
+strings:
+    productName: TUGADC
+    shortProductName: TUGADC
+    version: "0.3"
+    shortVersion: "0.3"
+    versionedName: TUGADC 0.3
+    shortVersionedName: TUGADC 0.3
+    bootloaderEntryName: TUGADC
+    productUrl: https://github.com/tugatechlabDC/tugadc-iso
+    supportUrl: https://github.com/tugatechlabDC/tugadc-iso/issues
+    knownIssuesUrl: https://github.com/tugatechlabDC/tugadc-iso/issues
+    releaseNotesUrl: https://github.com/tugatechlabDC/tugadc-iso/releases
+images:
+    productLogo: logo.png
+    productIcon: logo.png
+    productWelcome: boas-vindas.png
+style:
+    SidebarBackground: "#0b0907"
+    SidebarText: "#d8cbab"
+    SidebarTextCurrent: "#14110d"
+    SidebarBackgroundCurrent: "#e3b654"
+slideshow: show.qml
+slideshowAPI: 2

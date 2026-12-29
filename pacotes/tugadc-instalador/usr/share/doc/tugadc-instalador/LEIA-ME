@@ -1,0 +1,12 @@
+Como mudar o instalador
+=======================
+Textos dos banners      usr/share/calamares/branding/tugadc-escuro/show.qml
+Traducoes               usr/share/calamares/branding/tugadc-escuro/lang/*.ts
+Cores                   branding/tugadc-escuro/cores.js e tugadc-claro/cores.js
+Imagens                 as mesmas pastas (ficheiros .jpg e icones/)
+Opcoes de disco         usr/share/tugadc/instalador/modules/partition.conf
+Ordem dos passos        usr/share/tugadc/instalador/escuro/settings.conf (e claro)
+
+Os textos e a barra lateral so existem uma vez: o modo claro usa os do escuro.
+Se mudares um texto em show.qml, muda tambem a linha <source> nos ficheiros .ts;
+senao esse texto aparece em portugues em todos os idiomas.

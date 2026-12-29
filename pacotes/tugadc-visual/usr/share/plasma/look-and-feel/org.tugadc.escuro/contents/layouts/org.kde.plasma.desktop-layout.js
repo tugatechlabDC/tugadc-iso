@@ -48,10 +48,17 @@ por(c, "org.kde.plasma.icontasks", "General", {launchers: [
 // direita: ChatAI, bandeja, centro de controlo e relogio
 var d = painel("right");
 por(d, "ChatAI-Plasmoid", "General", {loadOnStartup: false});
-por(d, "org.kde.plasma.systemtray");
+// o widget de impressao mantinha o servico de impressao sempre ligado; continua disponivel nas definicoes da bandeja
+var b = por(d, "org.kde.plasma.systemtray");
+b.currentConfigGroup = ["General"];
+var semImpressao = function (x) { return x && x !== "org.kde.plasma.printmanager"; };
+var itens = String(b.readConfig("extraItems")).split(",").filter(semImpressao);
+if (itens.length) b.writeConfig("extraItems", itens);
+b.writeConfig("knownItems", itens.concat(["org.kde.plasma.printmanager"]));
+b.reloadConfig();
 por(d, "local.laetum.controlcenter", "General", {
     showNetworkIndicator: false, showVolumeIndicator: false,
-    headerBadge: 3, showBatteryIndicator: false, showNotificationIndicator: false,
+    headerBadge: 3, showPrintQueue: false, showBatteryIndicator: false, showNotificationIndicator: false,
     tiles: ["wifi", "bluetooth", "nightlight", "dnd", "airplane", "powerprofile", "microphone",
             "keepawake", "darkmode", "clipboard", "colorpicker", "screenshot", "hotspot", "vpn"]
 });

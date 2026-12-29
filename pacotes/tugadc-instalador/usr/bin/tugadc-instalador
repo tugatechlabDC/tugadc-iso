@@ -1,0 +1,38 @@
+#!/bin/bash
+# Abre o instalador com as cores do tema em uso (claro ou escuro)
+# --icone : poe o atalho no ambiente de trabalho e, se foi pedido no arranque, abre o instalador
+B=/usr/share/tugadc/instalador
+if [ "${1:-}" = --icone ]; then
+    [ -d /run/live/medium ] || exit 0
+    m=$(xdg-user-dir DESKTOP); mkdir -p "$m"
+    install -m 755 /usr/share/applications/tugadc-instalador.desktop "$m/"
+    grep -qw tugadc.instalar /proc/cmdline || exit 0
+    sleep 4
+fi
+modo=escuro
+cor=$(kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal)
+IFS=, read -r r g b <<< "$cor"
+if [ -n "$r" ] && [ $((r * 299 + g * 587 + b * 114)) -gt 128000 ]; then modo=claro; fi
+
+# o instalador corre como administrador, com as cores e os icones deste utilizador
+c=$(mktemp -d); trap 'rm -rf "$c"' EXIT
+cp "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" "$c/" 2>/dev/null
+kwriteconfig6 --file "$c/kdeglobals" --group Icons --key Theme "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)"
+kwriteconfig6 --file "$c/kdeglobals" --group KDE --key widgetStyle Breeze
+esquema=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)
+if ! grep -q '^\[Colors:Window\]' "$c/kdeglobals" && [ -r "/usr/share/color-schemes/$esquema.colors" ]; then
+    sed -n '/^\[Colors/,$p' "/usr/share/color-schemes/$esquema.colors" >> "$c/kdeglobals"
+fi
+w=${WAYLAND_DISPLAY:-wayland-0}; case "$w" in /*) ;; *) w="$XDG_RUNTIME_DIR/$w" ;; esac
+sudo -n env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root TERM=dumb \
+    LANG="${LANG:-pt_PT.UTF-8}" LANGUAGE="${LANGUAGE:-}" \
+    WAYLAND_DISPLAY="$w" XDG_RUNTIME_DIR=/run/tugadc-instalador XDG_SESSION_TYPE=wayland \
+    XDG_CONFIG_HOME="$c" XDG_DATA_DIRS=/usr/local/share:/usr/share XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 \
+    QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=kde QT_WAYLAND_RECONNECT=1 \
+    sh -c '
+        mkdir -p -m 700 /run/tugadc-instalador
+        [ -e /etc/fstab.pen ] || mv /etc/fstab /etc/fstab.pen 2>/dev/null
+        systemd-inhibit --what=sleep:idle:handle-lid-switch --who=TUGADC --why=Instalar calamares -d -c "$1" > /var/log/tugadc-instalador.log 2>&1
+        r=$?
+        [ ! -e /etc/fstab.pen ] || mv /etc/fstab.pen /etc/fstab
+        exit $r' sh "$B/$modo"

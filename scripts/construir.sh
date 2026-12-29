@@ -14,7 +14,7 @@ rm -f /etc/apt/sources.list.d/debian.sources
 echo "deb http://deb.debian.org/debian testing $AREAS" > /etc/apt/sources.list
 apt-get update
 apt-get install -y --no-install-recommends live-build debootstrap ca-certificates \
-    xorriso mtools dosfstools squashfs-tools rsync file cpio
+    xorriso mtools dosfstools squashfs-tools rsync file cpio qt6-l10n-tools
 echo "::endgroup::"
 
 # tudo o que é gerado fica em construcao/
@@ -44,7 +44,11 @@ for p in pacotes/*/; do
     for f in preinst postinst prerm postrm; do
         [ ! -e "$tmp/pacote/DEBIAN/$f" ] || chmod 755 "$tmp/pacote/DEBIAN/$f"
     done
-    for d in usr/bin usr/sbin; do
+    for ts in "$tmp"/pacote/usr/share/calamares/branding/*/lang/*.ts; do
+        [ -f "$ts" ] || continue
+        /usr/lib/qt6/bin/lrelease -silent "$ts" && rm "$ts"
+    done
+    for d in usr/bin usr/sbin etc/grub.d usr/lib/live/config; do
         [ ! -d "$tmp/pacote/$d" ] || chmod 755 "$tmp/pacote/$d"/*
     done
     tamanho=$(du -sk --exclude=DEBIAN "$tmp/pacote" | cut -f1)

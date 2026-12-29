@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Restore points
+Name[pt]=Pontos de restauro
+Name[pt_BR]=Pontos de restauração
+Name[es]=Puntos de restauración
+Name[fr]=Points de restauration
+Name[it]=Punti di ripristino
+Name[de]=Wiederherstellungspunkte
+Exec=sh -c "sleep 6; exec tugadc-pontos-janela --arranque"
+TryExec=tugadc-pontos-janela
+NoDisplay=true
+OnlyShowIn=KDE;

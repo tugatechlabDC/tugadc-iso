@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Install TUGADC
+Name[pt]=Instalar a TUGADC
+Name[es]=Instalar TUGADC
+Name[fr]=Installer TUGADC
+Name[it]=Installa TUGADC
+Name[de]=TUGADC installieren
+Comment=Install the system on this computer
+Comment[pt]=Instalar o sistema neste computador
+Exec=tugadc-instalador
+Icon=tugadc-instalador
+Terminal=false
+Categories=Qt;System;
+StartupNotify=true
+StartupWMClass=calamares

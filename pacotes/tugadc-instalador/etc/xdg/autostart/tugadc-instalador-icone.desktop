@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Install TUGADC
+Name[pt]=Instalar a TUGADC
+Name[es]=Instalar TUGADC
+Name[fr]=Installer TUGADC
+Name[it]=Installa TUGADC
+Name[de]=TUGADC installieren
+Exec=tugadc-instalador --icone
+NoDisplay=true
+OnlyShowIn=KDE;

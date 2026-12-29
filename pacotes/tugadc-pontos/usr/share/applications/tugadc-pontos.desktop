@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Restore points
+Name[pt]=Pontos de restauro
+Name[pt_BR]=Pontos de restauração
+Name[es]=Puntos de restauración
+Name[fr]=Points de restauration
+Name[it]=Punti di ripristino
+Name[de]=Wiederherstellungspunkte
+Comment=Go back to an earlier state of the system
+Comment[pt]=Voltar a um estado anterior do sistema
+Exec=tugadc-pontos-janela
+Icon=tugadc-pontos
+Terminal=false
+Categories=Qt;KDE;System;

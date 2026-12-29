@@ -1,0 +1,1 @@
+../tugadc-escuro/show.qml

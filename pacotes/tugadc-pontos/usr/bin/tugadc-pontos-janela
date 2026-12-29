@@ -1,0 +1,43 @@
+#!/bin/bash
+# Janela dos pontos de restauro
+case "${LC_ALL:-${LANG:-}}" in
+en*) T="Restore points"; A="Create a point now"; B="Go back to a point"; C="Delete a point"; Q="Your documents are not changed. The computer must restart afterwards. Continue?"; N="There are no points yet."; S="Restore points need the system installed on Btrfs."; O="Done. Restart now?"; E="Choose a point:"; I="You started from a restore point:"; J="Keep the system like this from now on?"; K="Point created."; F="It didn't work:"; X="Created by hand";;
+es*) T="Puntos de restauración"; A="Crear un punto ahora"; B="Volver a un punto"; C="Borrar un punto"; Q="Tus documentos no cambian. Después hay que reiniciar. ¿Continuar?"; N="Todavía no hay puntos."; S="Los puntos de restauración necesitan el sistema en Btrfs."; O="Hecho. ¿Reiniciar ahora?"; E="Elige un punto:"; I="Has arrancado desde un punto de restauración:"; J="¿Dejar el sistema así a partir de ahora?"; K="Punto creado."; F="No ha funcionado:"; X="Creado a mano";;
+fr*) T="Points de restauration"; A="Créer un point maintenant"; B="Revenir à un point"; C="Supprimer un point"; Q="Vos documents ne changent pas. Il faudra redémarrer. Continuer ?"; N="Aucun point pour l'instant."; S="Les points de restauration nécessitent un système en Btrfs."; O="Terminé. Redémarrer maintenant ?"; E="Choisissez un point :"; I="Vous avez démarré depuis un point de restauration :"; J="Garder le système ainsi désormais ?"; K="Point créé."; F="Échec :"; X="Créé à la main";;
+it*) T="Punti di ripristino"; A="Crea un punto adesso"; B="Torna a un punto"; C="Elimina un punto"; Q="I tuoi documenti non cambiano. Poi bisogna riavviare. Continuare?"; N="Non ci sono ancora punti."; S="I punti di ripristino richiedono il sistema su Btrfs."; O="Fatto. Riavviare ora?"; E="Scegli un punto:"; I="Hai avviato da un punto di ripristino:"; J="Mantenere il sistema così d'ora in poi?"; K="Punto creato."; F="Non ha funzionato:"; X="Creato a mano";;
+de*) T="Wiederherstellungspunkte"; A="Jetzt einen Punkt anlegen"; B="Zu einem Punkt zurückkehren"; C="Punkt löschen"; Q="Deine Dokumente bleiben unverändert. Danach ist ein Neustart nötig. Fortfahren?"; N="Es gibt noch keine Punkte."; S="Wiederherstellungspunkte benötigen Btrfs."; O="Fertig. Jetzt neu starten?"; E="Punkt auswählen:"; I="Gestartet von einem Wiederherstellungspunkt:"; J="Das System ab jetzt so behalten?"; K="Punkt angelegt."; F="Fehlgeschlagen:"; X="Von Hand angelegt";;
+*) T="Pontos de restauro"; A="Guardar um ponto agora"; B="Voltar a um ponto"; C="Apagar um ponto"; Q="Os teus documentos não são alterados. No fim é preciso reiniciar. Continuar?"; N="Ainda não há pontos guardados."; S="Os pontos de restauro precisam do sistema instalado em Btrfs."; O="Feito. Reiniciar agora?"; E="Escolhe um ponto:"; I="Arrancaste a partir de um ponto de restauro:"; J="Queres que o sistema fique assim a partir de agora?"; K="Ponto guardado."; F="Não funcionou:"; X="Criado à mão";;
+esac
+d() { kdialog --title "$T" --icon tugadc-pontos "$@"; }
+p() { pkexec /usr/sbin/tugadc-pontos "$@" 2>&1; }
+reiniciar() { d --yesno "$O" && qdbus6 org.kde.LogoutPrompt /LogoutPrompt promptReboot >/dev/null 2>&1; }
+if [ "${1:-}" = --arranque ]; then
+    x=$(/usr/sbin/tugadc-pontos atual) || exit 0
+    d --yesno "$I
+
+$x
+
+$J" || exit 0
+    if r=$(p restaurar "$x"); then reiniciar; else d --error "$F
+$r"; fi
+    exit 0
+fi
+/usr/sbin/tugadc-pontos suporta || { d --sorry "$S"; exit 0; }
+o=$(d --menu "$T" criar "$A" voltar "$B" apagar "$C") || exit 0
+if [ "$o" = criar ]; then
+    if r=$(p criar "$X"); then d --msgbox "$K"; else d --error "$F
+$r"; fi
+    exit 0
+fi
+r=$(p lista) || exit 0
+[ -n "$r" ] || { d --msgbox "$N"; exit 0; }
+l=(); while IFS=$'\t' read -r a b; do l+=("$a" "$b"); done <<< "$r"
+x=$(d --menu "$E" "${l[@]}") || exit 0
+if [ "$o" = voltar ]; then
+    d --warningcontinuecancel "$Q" || exit 0
+    if r=$(p restaurar "$x"); then reiniciar; else d --error "$F
+$r"; fi
+else
+    r=$(p apagar "$x") || d --error "$F
+$r"
+fi

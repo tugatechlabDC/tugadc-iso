@@ -1,0 +1,27 @@
+#!/bin/bash
+# Corre dentro do sistema instalado, antes de se instalar o menu de arranque
+set -e
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+echo "Retirar o que so serve na pen"
+apt-get -y purge live-boot live-boot-initramfs-tools live-config live-config-systemd live-tools 2>&1 | tail -n 3 \
+    || dpkg --purge --force-depends live-boot live-boot-initramfs-tools live-config live-config-systemd
+rm -f /etc/sudoers.d/live /etc/sddm.conf.d/live.conf /etc/polkit-1/rules.d/sudo_on_live.rules
+
+echo "Menu de arranque"
+D=/usr/share/tugadc/instalador/grub
+if [ -d /sys/firmware/efi ]; then
+    dpkg -i "$D"/grub-efi-amd64_*.deb
+else
+    fonte=$(findmnt -no SOURCE / | sed 's/\[.*//')
+    disco=$(lsblk -nspo NAME,TYPE "$fonte" | awk '$2=="disk"{print $1; exit}' | tr -dc 'a-zA-Z0-9/_-')
+    printf 'grub-pc grub-pc/install_devices multiselect %s\ngrub-pc grub-pc/install_devices_empty boolean false\n' "$disco" | debconf-set-selections
+    dpkg -i "$D"/grub-pc_*.deb
+fi
+mkdir -p /boot/grub
+if findmnt -no SOURCE / | grep -q '^/dev/mapper/'; then
+    echo 'GRUB_ENABLE_CRYPTODISK=y' > /etc/default/grub.d/20-encriptado.cfg
+    echo 'UMASK=0077' > /etc/initramfs-tools/conf.d/chave-protegida
+else
+    # sem disco encriptado, estas ferramentas so atrasam o arranque
+    apt-get -y purge cryptsetup-initramfs >/dev/null 2>&1 || true
+fi

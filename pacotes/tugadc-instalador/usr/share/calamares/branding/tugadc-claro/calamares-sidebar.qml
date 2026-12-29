@@ -1,0 +1,1 @@
+../tugadc-escuro/calamares-sidebar.qml

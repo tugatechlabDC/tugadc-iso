@@ -3,7 +3,7 @@
 Distribuição Linux portuguesa, baseada em Debian testing com KDE Plasma.
 Criada por David Caixinha. Este repositório constrói a ISO.
 
-**Estado: 0.2, em teste.** Esta versão só arranca em modo live (experimentar sem instalar). O instalador chega na 0.3.
+**Estado: 0.3, em teste.** Arranca a partir de uma pen para experimentar e já se instala no disco.
 
 ## Construir a ISO no GitHub
 
@@ -40,6 +40,8 @@ A ISO fica na pasta `saida/`.
 | `pacotes/tugadc-visual/` | GRUB, Plymouth, SDDM, animação de entrada, temas, painéis e wallpapers |
 | `pacotes/tugadc-icones/` | Ícones Kora e cursores Future |
 | `pacotes/tugadc-widgets/` | Laetum Control Center, Mike Desktop e ChatAI |
+| `pacotes/tugadc-instalador/` | Instalador Calamares: visual, banners, traduções e opções de disco. Vê `usr/share/doc/tugadc-instalador/LEIA-ME` |
+| `pacotes/tugadc-pontos/` | Pontos de restauro com Btrfs, também no menu de arranque |
 | `pacotes/tugadc-definicoes/` | Nome do sistema, tema escuro, apps por defeito e memória comprimida |
 | `scripts/` | Construção, verificação dos pacotes e teste de arranque |
 | `VERSAO` | Número da versão (mudar também em `tugadc-definicoes/usr/lib/os-release`) |

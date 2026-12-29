@@ -1,0 +1,10 @@
+Package: tugadc-pontos
+Version: 1.0.0
+Architecture: all
+Maintainer: David Caixinha <david@tugadc.invalid>
+Section: admin
+Priority: optional
+Depends: btrfs-progs, util-linux, kdialog, pkexec
+Description: pontos de restauro da TUGADC
+ Guarda um ponto do sistema antes de cada instalação ou atualização, mantém
+ os últimos 10 e mostra-os no menu de arranque. Precisa de Btrfs.

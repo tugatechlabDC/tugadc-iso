@@ -1,0 +1,2 @@
+// Guarda um ponto de restauro antes de instalar, atualizar ou remover pacotes
+DPkg::Pre-Invoke { "if [ -x /usr/sbin/tugadc-pontos ]; then /usr/sbin/tugadc-pontos auto || true; fi"; };

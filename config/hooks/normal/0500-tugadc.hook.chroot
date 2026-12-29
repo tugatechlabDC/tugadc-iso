@@ -38,6 +38,11 @@ if [ -e /usr/lib/systemd/system/cups-browsed.service ]; then systemctl disable c
 # sem suporte para modems 4G
 if [ -e /usr/lib/systemd/system/ModemManager.service ]; then systemctl mask ModemManager.service; fi
 
+echo "TUGADC: GRUB para o sistema instalado"
+# grub-pc e grub-efi-amd64 nao podem estar instalados ao mesmo tempo: o instalador poe o certo
+mkdir -p /usr/share/tugadc/instalador/grub
+(cd /tmp && rm -f grub-*.deb && apt-get download grub-pc grub-efi-amd64 && mv grub-pc_*.deb grub-efi-amd64_*.deb /usr/share/tugadc/instalador/grub/)
+
 # o arranque leva o tema do Plymouth la dentro
 update-initramfs -u -k all
 
@@ -65,6 +70,14 @@ done
 [ -e /usr/lib/systemd/system-generators/zram-generator ] || falha "falta o zram-generator"
 [ -e /etc/systemd/system/sockets.target.wants/cups.socket ] || falha "a impressao nao arranca a pedido"
 [ ! -e /etc/systemd/system/multi-user.target.wants/cups.service ] || falha "a impressao arranca sempre"
+for f in /usr/bin/calamares /usr/sbin/tugadc-pontos /usr/bin/tugadc-avisos /usr/bin/notify-send /usr/bin/pkcon /usr/bin/kdialog \
+    /usr/share/tugadc/instalador/escuro/branding/tugadc-escuro/lang/calamares-tugadc-escuro_pt_PT.qm \
+    /usr/share/calamares/branding/tugadc-claro/lang/calamares-tugadc-claro_en.qm \
+    /usr/share/calamares/branding/tugadc-claro/show.qml /usr/share/calamares/qml \
+    /usr/lib/shim/shimx64.efi.signed /usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed; do
+    [ -e "$f" ] || falha "falta $f"
+done
+[ -x /usr/lib/live/config/2000-tugadc ] || falha "as definicoes da pen nao podem ser executadas"
 # cada idioma do menu de arranque tem de existir
 for l in pt_PT pt_BR es_ES fr_FR en_US it_IT de_DE; do
     locale -a | grep -qi "^$l.utf" || falha "falta o idioma $l"

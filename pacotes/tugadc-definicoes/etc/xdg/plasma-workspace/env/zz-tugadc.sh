@@ -2,6 +2,9 @@
 XDG_CONFIG_DIRS="/usr/share/tugadc/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
 export XDG_CONFIG_DIRS
 
+# os menus dos paineis so sao preparados quando se abrem: poupa memoria
+export PLASMA_PRELOAD_POLICY=none
+
 # o Plasma em Wayland tem a sua propria configuracao de teclado: na primeira
 # sessao copia-se a do sistema
 if [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/kxkbrc" ] && [ -r /etc/default/keyboard ]; then

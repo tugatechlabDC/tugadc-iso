@@ -1,0 +1,14 @@
+/* Estilo do instalador da TUGADC: modo claro */
+QPushButton { padding: 8px 18px; border-radius: 8px; border: 1px solid #d9c79a; background: #fffdf7; color: #2c261b; }
+QPushButton:hover { border-color: #e3b654; }
+QPushButton:focus { border: 2px solid #e3b654; padding: 7px 17px; }
+QPushButton:disabled { color: #7c705a; background: #f7f0e0; }
+#view-button-next { icon-size: 0px; background: #e3b654; color: #14110d; border-color: #e3b654; font-weight: bold; }
+#view-button-next:hover { background: #f0c868; }
+#view-button-next:focus { border: 2px solid #2c261b; }
+#view-button-next:disabled { background: #f7f0e0; color: #7c705a; border-color: #d9c79a; }
+QProgressBar { border: 1px solid #d9c79a; border-radius: 7px; background: #fffdf7; color: #2c261b; text-align: center; min-height: 16px; }
+QProgressBar::chunk { background: #e3b654; border-radius: 6px; }
+PartitionLabelsView { background: #fffdf7; border-radius: 6px; }
+QLineEdit { padding: 7px 9px; border: 1px solid #d9c79a; border-radius: 7px; background: #fffdf7; color: #2c261b; }
+QLineEdit:focus { border: 2px solid #e3b654; padding: 6px 8px; }

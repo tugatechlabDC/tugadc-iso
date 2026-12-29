@@ -1,0 +1,41 @@
+#!/bin/sh
+# Procura atualizacoes, avisa e fecha. Nao fica nada ligado na memoria.
+# --mostrar N : mostra o aviso com N atualizacoes (para testar)
+set -u
+pasta="${XDG_STATE_HOME:-$HOME/.local/state}/tugadc"
+mkdir -p "$pasta"
+
+if [ "${1:-}" = "--mostrar" ]; then
+    n="${2:-3}"
+else
+    # sem internet, tenta-se mais tarde
+    [ "$(nmcli -t networking connectivity 2>/dev/null || echo full)" = full ] || exit 0
+    # a lista de pacotes so e descarregada de novo passado um dia
+    timeout 900 pkcon --plain --noninteractive --cache-age 86400 refresh >/dev/null 2>&1
+    lista=$(timeout 600 pkcon --plain --noninteractive get-updates 2>/dev/null \
+        | grep -E '^(Security|Enhancement|Normal|Bug|Low|Important|Available|Unknown|Critical|Moderate)' | sort)
+    if command -v flatpak >/dev/null 2>&1; then
+        lista="$lista
+$(timeout 600 flatpak remote-ls --updates --app --columns=application,commit 2>/dev/null | sort)"
+    fi
+    n=$(printf '%s\n' "$lista" | grep -c .)
+    [ "$n" -gt 0 ] || { rm -f "$pasta/atualizacoes"; exit 0; }
+    # o mesmo aviso no maximo uma vez por dia
+    marca="$(date +%F) $(printf '%s' "$lista" | sha256sum | cut -c1-16)"
+    [ "$(cat "$pasta/atualizacoes" 2>/dev/null)" != "$marca" ] || exit 0
+    printf '%s\n' "$marca" > "$pasta/atualizacoes"
+fi
+
+case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+    pt_BR*) t="Atualizações disponíveis"; c="Há $n para instalar."; b="Ver atualizações" ;;
+    es*) t="Actualizaciones disponibles"; c="Hay $n para instalar."; b="Ver actualizaciones" ;;
+    fr*) t="Mises à jour disponibles"; c="$n à installer."; b="Voir les mises à jour" ;;
+    it*) t="Aggiornamenti disponibili"; c="$n da installare."; b="Mostra aggiornamenti" ;;
+    de*) t="Updates verfügbar"; c="$n zu installieren."; b="Updates anzeigen" ;;
+    pt*) t="Atualizações disponíveis"; c="Há $n para instalar."; b="Ver atualizações" ;;
+    *) t="Updates available"; c="$n to install."; b="Show updates" ;;
+esac
+r=$(timeout 1500 notify-send --app-name=Discover --icon=system-software-update --expire-time=0 \
+    --action=abrir="$b" "$t" "$c" 2>/dev/null)
+[ "$r" != abrir ] || systemd-run --user --quiet --collect plasma-discover --mode update
+exit 0

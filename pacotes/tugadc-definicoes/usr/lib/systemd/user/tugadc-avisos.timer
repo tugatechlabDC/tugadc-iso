@@ -1,0 +1,7 @@
+[Unit]
+Description=Procurar atualizações de vez em quando
+ConditionPathExists=!/run/live/medium
+
+[Timer]
+OnStartupSec=4min
+OnUnitInactiveSec=4h
