@@ -65,11 +65,14 @@ for modo in bios uefi; do
         teclas "$tmp/mon" esc; sleep 2
         teclas "$tmp/mon" ctrl-alt-t; sleep 15
         # "slash" e o traco no teclado portugues
-        teclas "$tmp/mon" f r e e ret z r a m c t l ret
+        teclas "$tmp/mon" f r e e ret
         teclas "$tmp/mon" p l a s m a slash a p p l y slash c o l o r s c h e m e spc slash slash a c c e n t slash c o l o r spc b l u e ret
         sleep 12
         teclas "$tmp/mon" l s spc dot i c o n s ret; sleep 3
         foto "$tmp/mon" "$tmp/b.ppm" || true
+        teclas "$tmp/mon" p l a s m a slash a p p l y slash l o o k a n d f e e l spc slash a spc o r g dot t u g a d c dot c l a r o ret; sleep 15
+        foto "$tmp/mon" "$tmp/d.ppm" || true
+        if [ -s "$tmp/d.ppm" ]; then convert "$tmp/d.ppm" "$PASTA/$modo-claro.png"; fi
         teclas "$tmp/mon" s y s t e m c t l spc s t a t u s ret; sleep 5
         foto "$tmp/mon" "$tmp/c.ppm" || true
         if [ -s "$tmp/c.ppm" ]; then convert "$tmp/c.ppm" "$PASTA/$modo-servicos.png"; fi

@@ -14,7 +14,7 @@ name=Dream-Color-Plasma
 Image=TUGADC
 
 [kcminputrc][Mouse]
-cursorTheme=kora-chameleon-tugadc-escuro_cursors
+cursorTheme=Future-TUGADC-escuro
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.breeze

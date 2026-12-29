@@ -54,6 +54,13 @@ for f in /usr/share/plasma/look-and-feel/org.tugadc.escuro/contents/defaults \
     /usr/bin/kreadconfig6 /usr/bin/plasma-apply-cursortheme; do
     [ -e "$f" ] || falha "falta $f"
 done
+# cada tema global tem de apontar para icones, cursores e estilo que existem
+for m in escuro claro; do
+    d=/usr/share/plasma/look-and-feel/org.tugadc.$m/contents/defaults
+    for t in $(sed -n 's/^cursorTheme=//p' "$d") $(sed -n '/^\[kdeglobals\]\[Icons\]/,/^$/s/^Theme=//p' "$d"); do
+        [ -d "/usr/share/icons/$t" ] || falha "o tema $m pede $t, que nao existe"
+    done
+done
 [ -x /usr/bin/tugadc-cursores ] || falha "tugadc-cursores nao pode ser executado"
 [ -e /usr/lib/systemd/system-generators/zram-generator ] || falha "falta o zram-generator"
 [ -e /etc/systemd/system/sockets.target.wants/cups.socket ] || falha "a impressao nao arranca a pedido"

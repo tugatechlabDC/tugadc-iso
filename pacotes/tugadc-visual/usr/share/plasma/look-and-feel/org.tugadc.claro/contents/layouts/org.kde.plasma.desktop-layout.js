@@ -28,7 +28,10 @@ function por(p, tipo, grupo, valores) {
 
 // esquerda: menu e areas de trabalho
 var e = painel("left");
-por(e, "org.kde.plasma.kickoff", "General", {icon: "tugadc"});
+por(e, "org.kde.plasma.kickoff", "General", {icon: "tugadc", favorites: [
+    "preferred://browser", "org.kde.discover.desktop", "org.kde.dolphin.desktop", "org.kde.konsole.desktop",
+    "org.kde.kate.desktop", "vlc.desktop", "org.kde.plasma-systemmonitor.desktop", "systemsettings.desktop"
+]});
 por(e, "com.mike.desktop", "Pills", {pillsDotSize: 4, pillsLineLength: 8, pillsGap: 3, pillsMargin: 3});
 
 // centro: aplicacoes
