@@ -1,0 +1,91 @@
+
+[always] madvise never
+511
+mount: /mnt/x: WARNING: source write-protected, mounted read-only.
+/usr/share/wallpapers/TUGADC/contents/screenshot.png
+
+/usr/share/wallpapers/TUGADC/contents/images:
+1920x1080.jpg
+
+/usr/share/wallpapers/TUGADC/contents/images_dark:
+1920x1080.jpg
+always [madvise] never
+FIM1798565853262
+
+FIM1798565853286
+['R      61s plasmashell=356 anon=256 cpu=310t kwin=2t usado=978']
+['R     181s plasmashell=356 anon=256 cpu=319t kwin=2t usado=976']
+['R     302s plasmashell=366 anon=258 cpu=328t kwin=2t usado=1036']
+['R     422s plasmashell=366 anon=258 cpu=336t kwin=2t usado=972']
+['R     540s plasmashell=366 anon=258 cpu=344t kwin=2t usado=971']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942         971        5696          95        1601        6971
+Swap:           3970           0        3970
+overlay             3972    50      3922   2% /
+50	/run/live/overlay/rw
+28	/run/live/overlay/rw/home/user/.cache
+28	/run/live/overlay/rw/home/user
+28	/run/live/overlay/rw/home
+21	/run/live/overlay/rw/var
+17	/run/live/overlay/rw/var/log
+16	/run/live/overlay/rw/var/log/journal/8685b2309676459aa20a38065ab42b1a
+16	/run/live/overlay/rw/var/log/journal
+366 anon=258 /usr/bin/plasmashell --no-respawn 
+158 anon=83 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+41 anon=16 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_nPNiEM -listenfd 8 -listenfd 9 -displayfd 
+23 anon=11 /usr/bin/kded6 
+15 anon=7 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+13 anon=7 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+13 anon=7 /usr/bin/ksecretd 
+12 anon=7 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+12 anon=7 /usr/bin/ksmserver 
+12 anon=7 /usr/bin/kaccess 
+10 anon=4 /usr/bin/wireplumber 
+9 anon=5 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 17:51:49 UTC   5min - - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Tue 2026-12-29 18:44:49 UTC  58min - - fwupd-refresh.timer          fwupd-refresh.service
+Wed 2026-12-30 00:00:00 UTC     6h - - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:12:53 UTC     6h - - logrotate.timer              logrotate.service
+Wed 2026-12-30 03:45:18 UTC     9h - - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 06:36:47 UTC    12h - - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Wed 2026-12-30 08:53:14 UTC    15h - - man-db.timer                 man-db.service
+Sun 2027-01-03 03:10:02 UTC 4 days - - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:37:30 UTC 5 days - - fstrim.timer                 fstrim.service
+�� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:36:56 UTC; 9min ago
+ Invocation: 94e13a136a86468d8c39852fc7a4868c
+AnonPages:        499064 kB
+AnonHugePages:         0 kB
+AnonHugePages:         0 kB
+AnonHugePages:         0 kB
+FIM1798566395920
+
+3129
+48
+KCupsConnection 00:00:00
+QDBusConnection 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+WaylandEventThr 00:00:00
+WaylandEventThr 00:00:00
+5634931b8000-56349f074000 rw-p 00000000 00:00 0                          [heap]
+Size:             195312 kB
+KernelPageSize:        4 kB
+MMUPageSize:           4 kB
+Dec 29 17:37:36 debian plasmashell[1626]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:37:36 debian plasmashell[1626]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:37:36 debian plasmashell[1626]: qt.qml.propertyCache.append: Member visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier
+Dec 29 17:37:36 debian plasmashell[1626]: Connecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)
+Dec 29 17:37:37 debian plasmashell[1626]: kde.plasmashell: Activity added twice "1c2bbbcf-4dfd-4a38-866c-d78584ce85c8"
+Dec 29 17:37:37 debian plasmashell[1626]: qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+Dec 29 17:37:38 debian plasmashell[1626]: org.kde.applets.brightness: error getting display properties via dbus: QDBusError("", "")
+Dec 29 17:37:38 debian plasmashell[1626]: org.kde.applets.brightness: ScreenBrightnessControl destroyed while querying displays, returning early
+Dec 29 17:37:38 debian plasmashell[1626]: org.kde.applets.brightness: error fetching display names via dbus
+FIM1798566396271
