@@ -140,8 +140,8 @@ def instala():
         m.clica(606, 246, 5)
         if cenario == 'cifrado':
             m.clica(914, 304, 2); m.tecla('down', 'ret'); time.sleep(4); m.foto('06a-ext4')
-            m.clica(606, 673, 3); m.foto('06b-cifrar')
-            m.clica(850, 673, 1); m.escreve(SENHA); m.clica(1150, 673, 1); m.escreve(SENHA); time.sleep(2)
+            m.clica(606, 635, 3); m.foto('06b-cifrar')
+            m.tecla('tab'); m.escreve(SENHA); m.tecla('tab'); m.escreve(SENHA); time.sleep(2)
     m.foto('06-disco'); m.clica(*SEG, 6)
     m.clica(690, 263, 1); m.escreve('David Teste'); time.sleep(1); m.foto('07a-utilizador')
     m.clica(690, 439, 1); m.escreve(SENHA); m.clica(910, 439, 1); m.escreve(SENHA); time.sleep(3); m.foto('07-utilizador')
@@ -182,21 +182,24 @@ def main():
     diz(m.cmd('journalctl -b -p err --no-pager | tail -25; cat /sys/kernel/mm/transparent_hugepage/enabled; id davidt; ls -la /boot /boot/efi/EFI 2>/dev/null'))
     if cenario == 'bios':
         time.sleep(150)
-        diz(m.cmd('free -m; systemctl is-active cups.service cups.socket; ps -eo pss,args --sort=-pss | head -14 | cut -c1-110'))
+        r = m.cmd('free -m; ps -eo pss,args --sort=-pss | head -16 | cut -c1-110; echo CUPS=$(systemctl is-active cups.service); systemctl status cups.service cups.socket --no-pager -l | head -30; ss -xp | grep -i cups'); diz(r)
+        verifica('impressão só a pedido', 'CUPS=inactive' in r); verifica('avisador do Discover desligado', 'DiscoverNotifier' not in r)
         m.cmd('u=$(id -u davidt); alias U="sudo -u davidt env XDG_RUNTIME_DIR=/run/user/$u DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$u/bus LANG=pt_PT.UTF-8"')
         U = 'sudo -u davidt env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus LANG=pt_PT.UTF-8 WAYLAND_DISPLAY=wayland-0 '
         m.cmd(f'({U} tugadc-avisos --mostrar 12 &) >/dev/null 2>&1', 5); time.sleep(4); m.foto('21-aviso-atualizacoes')
-        diz('avisos:', m.cmd(f'{U} systemctl --user list-timers --no-pager | cut -c1-120; {U} sh -c "time tugadc-avisos"', 120))
+        diz('avisos:', m.cmd(f'{U} systemctl --user list-timers --no-pager | cut -c1-120; {U} sh -c "tugadc-avisos; echo saida \$?"', 120))
         # ponto de restauro criado pelo apt, e recuperacao
         r = m.cmd('apt-get update -qq; apt-get install -y -q sl 2>&1 | tail -3; which sl /usr/games/sl; tugadc-pontos lista', 300); diz(r); verifica('ponto criado antes de instalar', 'Antes de instalar' in r)
         p = re.findall(r'(\S+)\t.*Antes de instalar', r); 
         m.cmd(f'({U} tugadc-pontos-janela &) >/dev/null 2>&1', 5); time.sleep(6); m.foto('22-pontos-janela')
         m.cmd('sync; systemctl poweroff', 5); time.sleep(20); m.fim()
         # arrancar a partir do ponto, pelo menu
-        m = Maquina(False); time.sleep(9); m.tecla('up'); time.sleep(1); m.foto('30-menu-pontos'); m.tecla('ret'); time.sleep(1.5); m.foto('31-lista-de-pontos'); m.tecla('ret')
+        m = Maquina(False)
+        for _ in range(14): time.sleep(0.5); m.tecla('end')
+        time.sleep(1); m.foto('30-menu-pontos'); m.tecla('ret'); time.sleep(1.5); m.foto('31-lista-de-pontos'); m.tecla('ret')
         ok = m.consola(60); 
         if not ok: m.foto('32-ponto'); time.sleep(60)
-        m.foto('32-ponto'); r = m.cmd('tugadc-pontos atual; ls /usr/games/sl; findmnt -no SOURCE /') if ok else ''; diz('arranque pelo ponto:', r)
+        m.foto('32-ponto'); r = m.cmd('tugadc-pontos atual; ls /usr/games/sl; findmnt -no SOURCE /') if ok else ''; diz('arranque pelo ponto:', r); verifica('arranca a partir de um ponto', '@pontos/' in r)
         if ok and p:
             m.espera('pgrep -f sddm-greeter >/dev/null', 60); time.sleep(5); m.escreve(SENHA); m.tecla('ret'); time.sleep(40); m.foto('33-pergunta')
             r = m.cmd(f'tugadc-pontos restaurar {p[0]}; tugadc-pontos lista', 60); diz(r); m.cmd('sync; systemctl poweroff', 5); time.sleep(20)

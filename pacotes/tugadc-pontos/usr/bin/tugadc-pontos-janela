@@ -8,7 +8,7 @@ it*) T="Punti di ripristino"; A="Crea un punto adesso"; B="Torna a un punto"; C=
 de*) T="Wiederherstellungspunkte"; A="Jetzt einen Punkt anlegen"; B="Zu einem Punkt zurückkehren"; C="Punkt löschen"; Q="Deine Dokumente bleiben unverändert. Danach ist ein Neustart nötig. Fortfahren?"; N="Es gibt noch keine Punkte."; S="Wiederherstellungspunkte benötigen Btrfs."; O="Fertig. Jetzt neu starten?"; E="Punkt auswählen:"; I="Gestartet von einem Wiederherstellungspunkt:"; J="Das System ab jetzt so behalten?"; K="Punkt angelegt."; F="Fehlgeschlagen:"; X="Von Hand angelegt";;
 *) T="Pontos de restauro"; A="Guardar um ponto agora"; B="Voltar a um ponto"; C="Apagar um ponto"; Q="Os teus documentos não são alterados. No fim é preciso reiniciar. Continuar?"; N="Ainda não há pontos guardados."; S="Os pontos de restauro precisam do sistema instalado em Btrfs."; O="Feito. Reiniciar agora?"; E="Escolhe um ponto:"; I="Arrancaste a partir de um ponto de restauro:"; J="Queres que o sistema fique assim a partir de agora?"; K="Ponto guardado."; F="Não funcionou:"; X="Criado à mão";;
 esac
-d() { kdialog --title "$T" --icon pontos-tugadc "$@"; }
+d() { kdialog --desktopfile tugadc-pontos --title "$T" --icon pontos-tugadc "$@"; }
 p() { pkexec /usr/sbin/tugadc-pontos "$@" 2>&1; }
 reiniciar() { d --yesno "$O" && qdbus6 org.kde.LogoutPrompt /LogoutPrompt promptReboot >/dev/null 2>&1; }
 if [ "${1:-}" = --arranque ]; then

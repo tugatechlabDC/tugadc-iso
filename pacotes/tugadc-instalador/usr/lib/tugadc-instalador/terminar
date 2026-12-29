@@ -6,7 +6,12 @@ if [ "${1:-}" != copia ]; then exec bash /tmp/terminar.copia copia; fi
 rm -f /tmp/terminar.copia
 exec > >(tee -a /var/log/tugadc-instalacao.log) 2>&1
 
-tugadc-visual ativar grub || update-grub
+# menu de arranque no idioma escolhido
+(
+    unset LC_ALL
+    if [ -r /etc/default/locale ]; then set -a; . /etc/default/locale; set +a; fi
+    tugadc-visual ativar grub || update-grub
+)
 
 # O arranque seguro usa o GRUB assinado do Debian, que procura o menu em EFI/debian
 if [ -d /sys/firmware/efi ] && [ -e /boot/efi/EFI/tugadc/grub.cfg ] && [ ! -e /boot/efi/EFI/debian/grub.cfg ]; then

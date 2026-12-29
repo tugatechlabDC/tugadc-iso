@@ -1,0 +1,4 @@
+# No primeiro arranque o systemd volta a ligar tudo o que o Debian liga por defeito.
+# A impressao fica a pedido: o cups.socket liga-a quando um programa quer imprimir.
+disable cups.service
+disable cups-browsed.service

@@ -1,0 +1,3 @@
+# os avisos ficam no canto do ecra: junto ao painel do relogio, que e estreito, sairiam cortados
+[Notifications]
+PopupPosition=BottomRight
