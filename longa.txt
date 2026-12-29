@@ -1,0 +1,443 @@
+
+# TUGADC: definicoes por defeito do Plasma (lido no inicio da sessao)
+XDG_CONFIG_DIRS="/usr/share/tugadc/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+export XDG_CONFIG_DIRS
+
+# o Plasma em Wayland tem a sua propria configuracao de teclado: na primeira
+# sessao copia-se a do sistema
+if [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/kxkbrc" ] && [ -r /etc/default/keyboard ]; then
+    (
+        . /etc/default/keyboard
+        if [ -n "${XKBLAYOUT:-}" ]; then
+            mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
+            printf '[Layout]\nLayoutList=%s\nVariantList=%s\nUse=true\n' \
+                "$XKBLAYOUT" "${XKBVARIANT:-}" > "${XDG_CONFIG_HOME:-$HOME/.config}/kxkbrc"
+        fi
+    ) || true
+fi
+FIM1798564249690
+
+FIM1798564249707
+['R     121s plasmashell=367 anon=268 cpu=346t kwin=1t usado=1315']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1315        5207         207        1862        6627
+Swap:           3970           0        3970
+overlay             3972   162      3810   5% /
+162	/run/live/overlay/rw
+123	/run/live/overlay/rw/var
+107	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+17	/run/live/overlay/rw/var/log
+16	/run/live/overlay/rw/var/log/journal/943ede0660294d81a0b7b0c205403902
+16	/run/live/overlay/rw/var/log/journal
+367 anon=268 /usr/bin/plasmashell --no-respawn 
+191 anon=119 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+131 anon=122 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+60 anon=33 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_LmDNsA -listenfd 8 -listenfd 9 -displayfd 
+27 anon=16 /usr/bin/kded6 
+18 anon=10 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+17 anon=12 /usr/libexec/packagekitd 
+14 anon=10 /usr/bin/ksmserver 
+13 anon=9 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+13 anon=9 /usr/bin/kaccess 
+13 anon=7 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+13 anon=7 /usr/bin/ksecretd 
+12 anon=8 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+11 anon=5 /usr/bin/wireplumber 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 17:25:05 UTC    12min - - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Tue 2026-12-29 18:53:53 UTC 1h 40min - - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 21:48:34 UTC 4h 35min - - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC       6h - - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:11:55 UTC       6h - - logrotate.timer              logrotate.service
+Wed 2026-12-30 04:57:11 UTC      11h - - man-db.timer                 man-db.service
+Wed 2026-12-30 06:23:49 UTC      13h - - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Sun 2027-01-03 03:10:07 UTC   4 days - - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:01:15 UTC   5 days - - fstrim.timer                 fstrim.service
+● cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:10:11 UTC; 2min 41s ago
+ Invocation: 8572510dcdb84460a4491222c4763d5e
+FIM1798564373411
+['R     362s plasmashell=599 anon=492 cpu=484t kwin=1t usado=1773']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1773        4650         410        2167        6169
+Swap:           3970           0        3970
+overlay             3972   364      3608  10% /
+364	/run/live/overlay/rw
+325	/run/live/overlay/rw/var
+193	/run/live/overlay/rw/var/lib
+175	/run/live/overlay/rw/var/lib/apt/lists
+175	/run/live/overlay/rw/var/lib/apt
+116	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+19	/run/live/overlay/rw/var/lib/swcatalog/icons
+19	/run/live/overlay/rw/var/lib/swcatalog
+18	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main
+17	/run/live/overlay/rw/var/log
+599 anon=492 /usr/bin/plasmashell --no-respawn 
+199 anon=126 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+133 anon=122 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+60 anon=33 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_LmDNsA -listenfd 8 -listenfd 9 -displayfd 
+33 anon=25 /usr/libexec/packagekitd 
+28 anon=16 /usr/bin/kded6 
+18 anon=10 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+14 anon=10 /usr/bin/ksmserver 
+13 anon=9 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+13 anon=9 /usr/bin/kaccess 
+13 anon=7 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+13 anon=7 /usr/bin/ksecretd 
+12 anon=8 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+10 anon=5 /usr/bin/wireplumber 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 17:25:05 UTC     8min - - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Tue 2026-12-29 18:53:53 UTC 1h 36min - - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 21:48:34 UTC 4h 31min - - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC       6h - - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:11:55 UTC       6h - - logrotate.timer              logrotate.service
+Wed 2026-12-30 04:57:11 UTC      11h - - man-db.timer                 man-db.service
+Wed 2026-12-30 06:23:49 UTC      13h - - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Sun 2027-01-03 03:10:07 UTC   4 days - - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:01:15 UTC   5 days - - fstrim.timer                 fstrim.service
+● cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:10:11 UTC; 6min ago
+ Invocation: 8572510dcdb84460a4491222c4763d5e
+FIM1798564614845
+['R     601s plasmashell=616 anon=509 cpu=502t kwin=1t usado=1795']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1795        4627         411        2167        6146
+Swap:           3970           0        3970
+overlay             3972   364      3608  10% /
+364	/run/live/overlay/rw
+325	/run/live/overlay/rw/var
+193	/run/live/overlay/rw/var/lib
+175	/run/live/overlay/rw/var/lib/apt/lists
+175	/run/live/overlay/rw/var/lib/apt
+116	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+19	/run/live/overlay/rw/var/lib/swcatalog/icons
+19	/run/live/overlay/rw/var/lib/swcatalog
+18	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main
+17	/run/live/overlay/rw/var/log
+616 anon=509 /usr/bin/plasmashell --no-respawn 
+199 anon=127 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+133 anon=122 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+60 anon=33 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_LmDNsA -listenfd 8 -listenfd 9 -displayfd 
+33 anon=25 /usr/libexec/packagekitd 
+28 anon=16 /usr/bin/kded6 
+18 anon=10 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+14 anon=8 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+14 anon=10 /usr/bin/ksmserver 
+13 anon=9 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+13 anon=9 /usr/bin/kaccess 
+13 anon=8 /usr/bin/ksecretd 
+12 anon=8 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+10 anon=5 /usr/bin/wireplumber 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 17:25:05 UTC 4min 12s - - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Tue 2026-12-29 18:53:53 UTC 1h 32min - - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 21:48:34 UTC 4h 27min - - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC       6h - - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:11:55 UTC       6h - - logrotate.timer              logrotate.service
+Wed 2026-12-30 04:57:11 UTC      11h - - man-db.timer                 man-db.service
+Wed 2026-12-30 06:23:49 UTC      13h - - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Sun 2027-01-03 03:10:07 UTC   4 days - - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:01:15 UTC   5 days - - fstrim.timer                 fstrim.service
+��� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:10:11 UTC; 10min ago
+ Invocation: 8572510dcdb84460a4491222c4763d5e
+FIM1798564853195
+['R     842s plasmashell=616 anon=509 cpu=519t kwin=1t usado=1761']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1761        4661         411        2168        6181
+Swap:           3970           0        3970
+overlay             3972   364      3608  10% /
+364	/run/live/overlay/rw
+325	/run/live/overlay/rw/var
+193	/run/live/overlay/rw/var/lib
+175	/run/live/overlay/rw/var/lib/apt/lists
+175	/run/live/overlay/rw/var/lib/apt
+116	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+19	/run/live/overlay/rw/var/lib/swcatalog/icons
+19	/run/live/overlay/rw/var/lib/swcatalog
+18	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main
+17	/run/live/overlay/rw/var/log
+616 anon=509 /usr/bin/plasmashell --no-respawn 
+199 anon=127 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+133 anon=122 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+60 anon=33 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_LmDNsA -listenfd 8 -listenfd 9 -displayfd 
+28 anon=16 /usr/bin/kded6 
+18 anon=10 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+14 anon=8 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+14 anon=10 /usr/bin/ksmserver 
+13 anon=9 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+13 anon=9 /usr/bin/kaccess 
+13 anon=8 /usr/bin/ksecretd 
+12 anon=8 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+11 anon=5 /usr/bin/wireplumber 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 17:25:05 UTC      10s - - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Tue 2026-12-29 18:53:53 UTC 1h 28min - - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 21:48:34 UTC 4h 23min - - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC       6h - - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:11:55 UTC       6h - - logrotate.timer              logrotate.service
+Wed 2026-12-30 04:57:11 UTC      11h - - man-db.timer                 man-db.service
+Wed 2026-12-30 06:23:49 UTC      12h - - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Sun 2027-01-03 03:10:07 UTC   4 days - - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:01:15 UTC   5 days - - fstrim.timer                 fstrim.service
+● cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:10:11 UTC; 14min ago
+ Invocation: 8572510dcdb84460a4491222c4763d5e
+FIM1798565094566
+
+['R    1080s plasmashell=616 anon=509 cpu=536t kwin=1t usado=1770']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1770        4652         411        2168        6171
+Swap:           3970           0        3970
+overlay             3972   364      3608  10% /
+364	/run/live/overlay/rw
+325	/run/live/overlay/rw/var
+193	/run/live/overlay/rw/var/lib
+175	/run/live/overlay/rw/var/lib/apt/lists
+175	/run/live/overlay/rw/var/lib/apt
+116	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+19	/run/live/overlay/rw/var/lib/swcatalog/icons
+19	/run/live/overlay/rw/var/lib/swcatalog
+18	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main
+17	/run/live/overlay/rw/var/log
+616 anon=509 /usr/bin/plasmashell --no-respawn 
+201 anon=129 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+133 anon=122 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+60 anon=33 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_LmDNsA -listenfd 8 -listenfd 9 -displayfd 
+28 anon=16 /usr/bin/kded6 
+18 anon=10 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+14 anon=8 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+14 anon=10 /usr/bin/ksmserver 
+13 anon=9 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+13 anon=9 /usr/bin/kaccess 
+13 anon=8 /usr/bin/ksecretd 
+12 anon=8 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+11 anon=5 /usr/bin/wireplumber 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 18:53:53 UTC 1h 25min -                                      - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 21:48:34 UTC 4h 19min -                                      - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC       6h -                                      - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:11:55 UTC       6h -                                      - logrotate.timer              logrotate.service
+Wed 2026-12-30 04:57:11 UTC      11h -                                      - man-db.timer                 man-db.service
+Wed 2026-12-30 06:23:49 UTC      12h -                                      - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Wed 2026-12-30 17:25:06 UTC      23h Tue 2026-12-29 17:25:06 UTC 3min 46s ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Sun 2027-01-03 03:10:07 UTC   4 days -                                      - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:01:15 UTC   5 days -                                      - fstrim.timer                 fstrim.service
+��� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:10:11 UTC; 18min ago
+ Invocation: 8572510dcdb84460a4491222c4763d5e
+FIM1798565332922
+['R    1322s plasmashell=616 anon=509 cpu=554t kwin=1t usado=1772']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1772        4649         411        2168        6169
+Swap:           3970           0        3970
+overlay             3972   364      3608  10% /
+364	/run/live/overlay/rw
+325	/run/live/overlay/rw/var
+193	/run/live/overlay/rw/var/lib
+175	/run/live/overlay/rw/var/lib/apt/lists
+175	/run/live/overlay/rw/var/lib/apt
+116	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+19	/run/live/overlay/rw/var/lib/swcatalog/icons
+19	/run/live/overlay/rw/var/lib/swcatalog
+18	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main
+17	/run/live/overlay/rw/var/log
+616 anon=509 /usr/bin/plasmashell --no-respawn 
+201 anon=129 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+133 anon=122 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+60 anon=33 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_LmDNsA -listenfd 8 -listenfd 9 -displayfd 
+28 anon=16 /usr/bin/kded6 
+18 anon=10 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+14 anon=8 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+14 anon=10 /usr/bin/ksmserver 
+13 anon=9 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+13 anon=9 /usr/bin/kaccess 
+13 anon=8 /usr/bin/ksecretd 
+12 anon=8 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+11 anon=5 /usr/bin/wireplumber 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 18:53:53 UTC 1h 20min -                                  - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 21:48:34 UTC 4h 15min -                                  - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC       6h -                                  - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:11:55 UTC       6h -                                  - logrotate.timer              logrotate.service
+Wed 2026-12-30 04:57:11 UTC      11h -                                  - man-db.timer                 man-db.service
+Wed 2026-12-30 06:23:49 UTC      12h -                                  - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Wed 2026-12-30 17:25:06 UTC      23h Tue 2026-12-29 17:25:06 UTC 7min ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Sun 2027-01-03 03:10:07 UTC   4 days -                                  - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:01:15 UTC   5 days -                                  - fstrim.timer                 fstrim.service
+��� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:10:11 UTC; 22min ago
+ Invocation: 8572510dcdb84460a4491222c4763d5e
+FIM1798565574287
+['R    1560s plasmashell=616 anon=509 cpu=570t kwin=1t usado=1762']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1762        4659         411        2168        6179
+Swap:           3970           0        3970
+overlay             3972   364      3608  10% /
+364	/run/live/overlay/rw
+325	/run/live/overlay/rw/var
+193	/run/live/overlay/rw/var/lib
+175	/run/live/overlay/rw/var/lib/apt/lists
+175	/run/live/overlay/rw/var/lib/apt
+116	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+19	/run/live/overlay/rw/var/lib/swcatalog/icons
+19	/run/live/overlay/rw/var/lib/swcatalog
+18	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main
+17	/run/live/overlay/rw/var/log
+616 anon=509 /usr/bin/plasmashell --no-respawn 
+201 anon=129 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+133 anon=122 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+60 anon=33 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_LmDNsA -listenfd 8 -listenfd 9 -displayfd 
+28 anon=16 /usr/bin/kded6 
+18 anon=10 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+14 anon=8 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+14 anon=10 /usr/bin/ksmserver 
+13 anon=9 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+13 anon=9 /usr/bin/kaccess 
+13 anon=8 /usr/bin/ksecretd 
+12 anon=8 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+11 anon=5 /usr/bin/wireplumber 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 18:53:53 UTC 1h 17min -                                   - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 21:48:34 UTC 4h 11min -                                   - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC       6h -                                   - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:11:55 UTC       6h -                                   - logrotate.timer              logrotate.service
+Wed 2026-12-30 04:57:11 UTC      11h -                                   - man-db.timer                 man-db.service
+Wed 2026-12-30 06:23:49 UTC      12h -                                   - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Wed 2026-12-30 17:25:06 UTC      23h Tue 2026-12-29 17:25:06 UTC 11min ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Sun 2027-01-03 03:10:07 UTC   4 days -                                   - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:01:15 UTC   5 days -                                   - fstrim.timer                 fstrim.service
+��� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:10:11 UTC; 26min ago
+ Invocation: 8572510dcdb84460a4491222c4763d5e
+FIM1798565812645
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1764        4658         411        2168        6177
+Swap:           3970           0        3970
+overlay             3972   364      3608  10% /
+364	/run/live/overlay/rw
+325	/run/live/overlay/rw/var
+193	/run/live/overlay/rw/var/lib
+175	/run/live/overlay/rw/var/lib/apt/lists
+175	/run/live/overlay/rw/var/lib/apt
+116	/run/live/overlay/rw/var/cache
+103	/run/live/overlay/rw/var/cache/apt
+39	/run/live/overlay/rw/home/user/.cache
+39	/run/live/overlay/rw/home/user
+39	/run/live/overlay/rw/home
+19	/run/live/overlay/rw/var/lib/swcatalog/icons
+19	/run/live/overlay/rw/var/lib/swcatalog
+18	/run/live/overlay/rw/var/lib/swcatalog/icons/debian-forky-main
+17	/run/live/overlay/rw/var/log
+616 anon=509 /usr/bin/plasmashell --no-respawn 
+201 anon=129 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+133 anon=122 /usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier --check-delay 20 
+60 anon=33 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_LmDNsA -listenfd 8 -listenfd 9 -displayfd 
+28 anon=16 /usr/bin/kded6 
+18 anon=10 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+14 anon=8 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+14 anon=10 /usr/bin/ksmserver 
+13 anon=9 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+13 anon=9 /usr/bin/kaccess 
+13 anon=8 /usr/bin/ksecretd 
+12 anon=8 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+11 anon=5 /usr/bin/wireplumber 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 18:53:53 UTC 1h 16min -                                   - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 21:48:34 UTC 4h 11min -                                   - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC       6h -                                   - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:11:55 UTC       6h -                                   - logrotate.timer              logrotate.service
+Wed 2026-12-30 04:57:11 UTC      11h -                                   - man-db.timer                 man-db.service
+Wed 2026-12-30 06:23:49 UTC      12h -                                   - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Wed 2026-12-30 17:25:06 UTC      23h Tue 2026-12-29 17:25:06 UTC 11min ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Sun 2027-01-03 03:10:07 UTC   4 days -                                   - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:01:15 UTC   5 days -                                   - fstrim.timer                 fstrim.service
+��� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:10:11 UTC; 26min ago
+ Invocation: 8572510dcdb84460a4491222c4763d5e
+FIM1798565812986
+
+3274
+58
+KCupsConnection 00:00:00
+QDBusConnection 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+WaylandEventThr 00:00:00
+WaylandEventThr 00:00:00
+564852a44000-56485b026000 rw-p 00000000 00:00 0                          [heap]
+Size:             137096 kB
+KernelPageSize:        4 kB
+MMUPageSize:           4 kB
+Dec 29 17:10:52 debian plasmashell[1616]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:10:52 debian plasmashell[1616]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:10:52 debian plasmashell[1616]: qt.qml.propertyCache.append: Member visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier
+Dec 29 17:10:53 debian plasmashell[1616]: Connecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)
+Dec 29 17:10:53 debian plasmashell[1616]: kde.plasmashell: Activity added twice "e2ce4eb1-a160-4a41-8ae7-a55d467c8fd8"
+Dec 29 17:10:53 debian plasmashell[1616]: qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+Dec 29 17:10:56 debian plasmashell[1616]: org.kde.applets.brightness: error connecting to kameleon via dbus: "No such object path '/modules/kameleon'"
+Dec 29 17:16:03 debian plasmashell[1616]: qrc:/qt/qml/plasma/applet/org/kde/plasma/notifications/global/Globals.qml:575:17: Unable to assign QString to int
+FIM1798565813318
