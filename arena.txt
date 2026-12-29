@@ -1,0 +1,90 @@
+
+# TUGADC: definicoes por defeito do Plasma (lido no inicio da sessao)
+XDG_CONFIG_DIRS="/usr/share/tugadc/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+export XDG_CONFIG_DIRS
+
+# o Plasma em Wayland tem a sua propria configuracao de teclado: na primeira
+# sessao copia-se a do sistema
+if [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/kxkbrc" ] && [ -r /etc/default/keyboard ]; then
+    (
+        . /etc/default/keyboard
+        if [ -n "${XKBLAYOUT:-}" ]; then
+            mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
+            printf '[Layout]\nLayoutList=%s\nVariantList=%s\nUse=true\n' \
+                "$XKBLAYOUT" "${XKBVARIANT:-}" > "${XDG_CONFIG_HOME:-$HOME/.config}/kxkbrc"
+        fi
+    ) || true
+fi
+export PLASMA_PRELOAD_POLICY=none
+export MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072
+FIM1798564342639
+
+FIM1798564342665
+['R      61s plasmashell=335 anon=237 cpu=318t kwin=1t usado=985']
+['R     241s plasmashell=429 anon=330 cpu=330t kwin=1t usado=1099']
+['R     422s plasmashell=508 anon=402 cpu=347t kwin=1t usado=1169']
+['R     540s plasmashell=508 anon=402 cpu=355t kwin=1t usado=1170']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942        1170        5494          84        1594        6772
+Swap:           3970           0        3970
+overlay             3972    49      3923   2% /
+49	/run/live/overlay/rw
+28	/run/live/overlay/rw/home/user/.cache
+28	/run/live/overlay/rw/home/user
+28	/run/live/overlay/rw/home
+21	/run/live/overlay/rw/var
+17	/run/live/overlay/rw/var/log
+16	/run/live/overlay/rw/var/log/journal/0958d975722f4666b99142afe18b0c7d
+16	/run/live/overlay/rw/var/log/journal
+508 anon=402 /usr/bin/plasmashell --no-respawn 
+200 anon=125 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+57 anon=33 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_fCTWmu -listenfd 8 -listenfd 9 -displayfd 
+24 anon=11 /usr/bin/kded6 
+17 anon=9 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+13 anon=7 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+13 anon=7 /usr/bin/ksecretd 
+12 anon=7 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+12 anon=7 /usr/bin/ksmserver 
+12 anon=7 /usr/bin/kaccess 
+10 anon=5 /usr/bin/wireplumber 
+9 anon=5 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 17:26:38 UTC    5min - - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Tue 2026-12-29 18:31:22 UTC 1h 9min - - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 19:26:06 UTC 2h 4min - - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC      6h - - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:12:03 UTC      6h - - logrotate.timer              logrotate.service
+Wed 2026-12-30 01:00:05 UTC      7h - - man-db.timer                 man-db.service
+Wed 2026-12-30 06:28:18 UTC     13h - - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Sun 2027-01-03 03:10:15 UTC  4 days - - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:30:44 UTC  5 days - - fstrim.timer                 fstrim.service
+�� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:11:45 UTC; 9min ago
+ Invocation: 4deccb0200af4094bfe0fa6a02bbfea2
+FIM1798564885580
+
+3015
+57
+KCupsConnection 00:00:00
+QDBusConnection 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+WaylandEventThr 00:00:00
+WaylandEventThr 00:00:00
+55620ef58000-556219b5e000 rw-p 00000000 00:00 0                          [heap]
+Size:             176152 kB
+KernelPageSize:        4 kB
+MMUPageSize:           4 kB
+Dec 29 17:12:25 debian plasmashell[1614]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:12:25 debian plasmashell[1614]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:12:25 debian plasmashell[1614]: qt.qml.propertyCache.append: Member visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier
+Dec 29 17:12:26 debian plasmashell[1614]: Connecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)
+Dec 29 17:12:27 debian plasmashell[1614]: kde.plasmashell: Activity added twice "062885c6-a67c-4052-8140-72260f1906fe"
+Dec 29 17:12:27 debian plasmashell[1614]: qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+FIM1798564885949
