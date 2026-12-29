@@ -1,0 +1,21 @@
+name: Medir memoria
+on: { push: { branches: [medir-memoria] } }
+permissions: { contents: write, actions: read }
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update -q; sudo apt-get install -yq qemu-system-x86 socat imagemagick xorriso
+          sudo chmod 666 /dev/kvm
+          gh run download 52428819040 -R ${{ github.repository }} -n tugadc-iso -D iso
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: for m in $(cat modos); do bash correr.sh $m; done
+      - if: always()
+        run: |
+          mkdir r; cp m/* r/; cd r; git init -q -b medidas
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .; git commit -qm medidas; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" medidas
