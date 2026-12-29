@@ -70,7 +70,7 @@ done
 [ -e /usr/lib/systemd/system-generators/zram-generator ] || falha "falta o zram-generator"
 [ -e /etc/systemd/system/sockets.target.wants/cups.socket ] || falha "a impressao nao arranca a pedido"
 [ ! -e /etc/systemd/system/multi-user.target.wants/cups.service ] || falha "a impressao arranca sempre"
-for f in /usr/bin/calamares /usr/sbin/tugadc-pontos /usr/bin/tugadc-avisos /usr/bin/notify-send /usr/bin/kdialog \
+for f in /usr/lib/tugadc/espera-plymouth /usr/lib/tugadc/vigia-entrada /usr/bin/pgrep /usr/bin/calamares /usr/sbin/tugadc-pontos /usr/bin/tugadc-avisos /usr/bin/notify-send /usr/bin/kdialog \
     /usr/share/tugadc/instalador/escuro/branding/tugadc-escuro/lang/calamares-tugadc-escuro_pt_PT.qm \
     /usr/share/calamares/branding/tugadc-claro/lang/calamares-tugadc-claro_en.qm \
     /usr/share/calamares/branding/tugadc-claro/show.qml /usr/share/calamares/qml \
