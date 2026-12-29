@@ -182,6 +182,21 @@ def arranca(nome):
     verifica(nome + ': ambiente aberto', m.espera('pgrep plasmashell >/dev/null', 60)); time.sleep(25); m.foto(nome + '-3-ambiente')
     return m
 
+def reinicios(n):
+    """arranca várias vezes: apanha falhas que só acontecem de vez em quando"""
+    maus = 0
+    for i in range(n):
+        m = Maquina(False)
+        if cenario == 'cifrado': time.sleep(10); m.escreve(FRASE); m.tecla('ret'); time.sleep(6)
+        ok = m.consola(120) and m.espera('pgrep -f sddm-greeter >/dev/null', 40)
+        diz(f'reinício {i + 1}:', 'ok' if ok else 'SEM ECRÃ DE ENTRADA')
+        if not ok:
+            maus += 1; m.foto(f'60-reinicio-{i + 1}')
+            if maus <= 2: diagnostico(m, 'reinicio')
+        elif i == 0: diagnostico(m, 'bom')
+        m.cmd('sync; systemctl poweroff', 5); time.sleep(8); m.fim()
+    verifica(f'{n} reinícios seguidos com ecrã de entrada', maus == 0, f'{maus} falhas')
+
 def main():
     prepara(); instala()
     try: abre_consola_de_testes()
@@ -219,7 +234,9 @@ def main():
         verifica('sistema recuperado', '/@\n' in r + '\n' and 'No such file' in r)
     else:
         diz(m.cmd('free -m; tugadc-pontos lista; efibootmgr 2>/dev/null; lsblk -f')); m.foto('25-fim')
+    m.cmd('sync; systemctl poweroff', 5); time.sleep(12)
     open(f'{pasta}/{cenario}-serie.txt', 'w').write(m.log); m.fim()
+    reinicios(int(os.environ.get('REINICIOS') or 0))
 
 try: main()
 finally:
