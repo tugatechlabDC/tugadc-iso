@@ -1,0 +1,81 @@
+
+[always] madvise never
+511
+always [madvise] never
+FIM1798565840988
+
+FIM1798565840997
+
+['R      60s plasmashell=343 anon=247 cpu=267t kwin=1t usado=962']
+['R     181s plasmashell=343 anon=247 cpu=276t kwin=1t usado=958']
+['R     302s plasmashell=353 anon=249 cpu=289t kwin=1t usado=1044']
+['R     422s plasmashell=353 anon=249 cpu=298t kwin=1t usado=958']
+['R     540s plasmashell=353 anon=249 cpu=307t kwin=1t usado=958']
+
+               total        used        free      shared  buff/cache   available
+Mem:            7942         958        5706          84        1593        6983
+Swap:           3970           0        3970
+overlay             3972    49      3923   2% /
+49	/run/live/overlay/rw
+28	/run/live/overlay/rw/home/user/.cache
+28	/run/live/overlay/rw/home/user
+28	/run/live/overlay/rw/home
+21	/run/live/overlay/rw/var
+17	/run/live/overlay/rw/var/log
+16	/run/live/overlay/rw/var/log/journal/f1ad3776ac174dc6be927ceb0e364dd9
+16	/run/live/overlay/rw/var/log/journal
+353 anon=249 /usr/bin/plasmashell --no-respawn 
+155 anon=82 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+41 anon=16 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_poIoFW -listenfd 8 -listenfd 9 -displayfd 
+24 anon=11 /usr/bin/kded6 
+15 anon=7 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+13 anon=7 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+13 anon=7 /usr/bin/ksecretd 
+12 anon=7 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+12 anon=7 /usr/bin/ksmserver 
+12 anon=7 /usr/bin/kaccess 
+10 anon=4 /usr/bin/wireplumber 
+9 anon=5 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+8 anon=5 /usr/bin/startplasma-wayland 
+8 anon=2 /usr/sbin/NetworkManager --no-daemon 
+8 anon=2 /usr/libexec/bluetooth/obexd 
+Tue 2026-12-29 17:51:37 UTC     5min - - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Tue 2026-12-29 18:42:04 UTC    55min - - fwupd-refresh.timer          fwupd-refresh.service
+Tue 2026-12-29 22:18:22 UTC 4h 31min - - apt-daily.timer              apt-daily.service
+Wed 2026-12-30 00:00:00 UTC       6h - - dpkg-db-backup.timer         dpkg-db-backup.service
+Wed 2026-12-30 00:45:35 UTC       6h - - logrotate.timer              logrotate.service
+Wed 2026-12-30 06:30:57 UTC      12h - - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Wed 2026-12-30 08:45:02 UTC      14h - - man-db.timer                 man-db.service
+Sun 2027-01-03 03:10:51 UTC   4 days - - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 01:26:28 UTC   5 days - - fstrim.timer                 fstrim.service
+��� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-29 17:36:43 UTC; 9min ago
+ Invocation: 7fa5b206ae534433a30452c3d54be751
+AnonPages:        490052 kB
+AnonHugePages:         0 kB
+AnonHugePages:         0 kB
+AnonHugePages:         0 kB
+FIM1798566383642
+
+3018
+57
+KCupsConnection 00:00:00
+QDBusConnection 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+QSGRenderThread 00:00:00
+WaylandEventThr 00:00:00
+WaylandEventThr 00:00:00
+55a30a703000-55a31bce8000 rw-p 00000000 00:00 0                          [heap]
+Size:             284564 kB
+KernelPageSize:        4 kB
+MMUPageSize:           4 kB
+Dec 29 17:37:23 debian plasmashell[1622]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:37:23 debian plasmashell[1622]: MESA-EGL: warning: egl: failed to create dri2 screen
+Dec 29 17:37:24 debian plasmashell[1622]: qt.qml.propertyCache.append: Member visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier
+Dec 29 17:37:24 debian plasmashell[1622]: Connecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)
+Dec 29 17:37:24 debian plasmashell[1622]: kde.plasmashell: Activity added twice "81aba61e-ecce-4b80-bf27-c39ca6443ab5"
+Dec 29 17:37:25 debian plasmashell[1622]: qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+FIM1798566383993
