@@ -45,8 +45,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq --no-install-recommends qemu-system-x86 ovmf imagemagick ntfs-3g dosfstools cryptsetup-bin btrfs-progs
-          export REINICIOS="${{ inputs.reinicios }}"
-          sudo -E python3 -u scripts/testar-instalacao.py "$(ls iso/*.iso)" ${{ matrix.cenario }} fotografias 2>&1 | tee registo-${{ matrix.cenario }}.txt
+          sudo env REINICIOS="${{ inputs.reinicios }}" python3 -u scripts/testar-instalacao.py "$(ls iso/*.iso)" ${{ matrix.cenario }} fotografias 2>&1 | tee registo-${{ matrix.cenario }}.txt
           exit "${PIPESTATUS[0]}"
       - if: always()
         run: cp registo-*.txt fotografias/ || true
