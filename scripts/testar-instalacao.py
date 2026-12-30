@@ -218,10 +218,13 @@ def primeiras_sessoes(n):
         if cenario == 'cifrado': time.sleep(10); m.escreve(FRASE); m.tecla('ret'); time.sleep(16)
         else: time.sleep(9); m.tecla('ret'); time.sleep(16 if UEFI else 5)
         if not (m.consola(120) and m.espera('pgrep -f sddm-greeter >/dev/null', 60)): diz(f'sessão {i + 1}: não chegou ao ecrã de entrada'); m.fim(); maus += 1; continue
-        time.sleep(6); m.escreve(SENHA); m.tecla('ret'); t = 0; bom = False
+        time.sleep(6)
+        carga = [sp.Popen(['sh', '-c', 'while :; do :; done']) for _ in range([0, 6, 14][i % 3])]  # imita um PC lento
+        m.escreve(SENHA); m.tecla('ret'); t = 0; bom = False
         m.espera('pgrep plasmashell >/dev/null', 60); ini = time.time()
-        while time.time() - ini < 45 and not bom: time.sleep(2); m.foto('70-agora'); bom = tem_paineis('70-agora')
-        t = int(time.time() - ini); diz(f'primeira sessão {i + 1}:', f'painéis ao fim de {t} s' if bom else f'SEM PAINÉIS ao fim de {t} s')
+        while time.time() - ini < (90 if carga else 45) and not bom: time.sleep(2); m.foto('70-agora'); bom = tem_paineis('70-agora')
+        t = int(time.time() - ini); for c in carga: c.kill()
+        diz(f'primeira sessão {i + 1} (carga {len(carga)}):', f'painéis ao fim de {t} s' if bom else f'SEM PAINÉIS ao fim de {t} s')
         if not bom:
             maus += 1; m.foto(f'70-sem-paineis-{i + 1}')
             if ver < 2:
