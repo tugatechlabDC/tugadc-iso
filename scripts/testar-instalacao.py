@@ -223,7 +223,8 @@ def primeiras_sessoes(n):
         m.escreve(SENHA); m.tecla('ret'); t = 0; bom = False
         m.espera('pgrep plasmashell >/dev/null', 60); ini = time.time()
         while time.time() - ini < (90 if carga else 45) and not bom: time.sleep(2); m.foto('70-agora'); bom = tem_paineis('70-agora')
-        t = int(time.time() - ini); for c in carga: c.kill()
+        t = int(time.time() - ini)
+        for c in carga: c.kill()
         diz(f'primeira sessão {i + 1} (carga {len(carga)}):', f'painéis ao fim de {t} s' if bom else f'SEM PAINÉIS ao fim de {t} s')
         if not bom:
             maus += 1; m.foto(f'70-sem-paineis-{i + 1}')
