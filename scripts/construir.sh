@@ -48,7 +48,7 @@ for p in pacotes/*/; do
         [ -f "$ts" ] || continue
         /usr/lib/qt6/bin/lrelease -silent "$ts" && rm "$ts"
     done
-    for d in usr/bin usr/sbin etc/grub.d usr/lib/live/config; do
+    for d in usr/bin usr/sbin usr/lib/tugadc etc/grub.d usr/lib/live/config; do
         [ ! -d "$tmp/pacote/$d" ] || chmod 755 "$tmp/pacote/$d"/*
     done
     tamanho=$(du -sk --exclude=DEBIAN "$tmp/pacote" | cut -f1)

@@ -186,7 +186,7 @@ def arranca(nome):
         diz('### UDEV', m.cmd('udevadm trigger -s drm -s graphics; sleep 10; pgrep -a "sddm|Xorg"; loginctl show-seat seat0', 60)); m.foto(nome + '-udev')
     time.sleep(6); m.foto(nome + '-2-entrada')
     m.escreve(SENHA); m.tecla('ret')
-    verifica(nome + ': ambiente aberto', m.espera('pgrep plasmashell >/dev/null', 60)); time.sleep(25); m.foto(nome + '-3-ambiente')
+    verifica(nome + ': ambiente aberto', m.espera('pgrep plasmashell >/dev/null', 60)); time.sleep(25); m.foto(nome + '-3-ambiente'); verifica(nome + ': painéis visíveis', tem_paineis(nome + '-3-ambiente'))
     return m
 
 def primeiros(n, com):
@@ -206,6 +206,32 @@ def primeiros(n, com):
     diz(f'### {"COM" if com else "SEM"} CORREÇÃO: {maus} falhas em {n}; marca do Plymouth {marca}; a vigia atuou {acudiu}')
     return maus
 
+def tem_paineis(foto):
+    b = sp.run(['convert', f'{pasta}/{cenario}-{foto}.png', '-crop', '330x44+795+1026', '-colorspace', 'Gray', '-format', '%[fx:standard_deviation]', 'info:'], stdout=sp.PIPE).stdout
+    return float(b or 0) > 0.08
+
+def primeiras_sessoes(n):
+    """repete n vezes a primeira entrada no ambiente e confirma que os painéis aparecem"""
+    maus = 0; ver = 0
+    for i in range(n):
+        m = Maquina(False, True)
+        if cenario == 'cifrado': time.sleep(10); m.escreve(FRASE); m.tecla('ret'); time.sleep(16)
+        else: time.sleep(9); m.tecla('ret'); time.sleep(16 if UEFI else 5)
+        if not (m.consola(120) and m.espera('pgrep -f sddm-greeter >/dev/null', 60)): diz(f'sessão {i + 1}: não chegou ao ecrã de entrada'); m.fim(); maus += 1; continue
+        time.sleep(6); m.escreve(SENHA); m.tecla('ret'); t = 0; bom = False
+        m.espera('pgrep plasmashell >/dev/null', 60); ini = time.time()
+        while time.time() - ini < 45 and not bom: time.sleep(2); m.foto('70-agora'); bom = tem_paineis('70-agora')
+        t = int(time.time() - ini); diz(f'primeira sessão {i + 1}:', f'painéis ao fim de {t} s' if bom else f'SEM PAINÉIS ao fim de {t} s')
+        if not bom:
+            maus += 1; m.foto(f'70-sem-paineis-{i + 1}')
+            if ver < 2:
+                ver += 1
+                diz('### SESSÃO', m.cmd('journalctl -b --no-pager _UID=1000 -o short-monotonic | tail -150; ps -u davidt -o pid,etimes,stat,wchan:22,args | cut -c1-150; systemctl --user -M davidt@ list-jobs --no-pager; systemctl --user -M davidt@ --failed --no-pager; ls -la /home/davidt/.config; cat /home/davidt/.config/plasma-org.kde.plasma.desktop-appletsrc', 60))
+                diz('### PILHA', m.cmd('apt-get update -qq; apt-get install -yqq gdb >/dev/null 2>&1; gdb -p $(pgrep -x plasmashell) -batch -ex "set width 220" -ex "thread apply all bt 45" 2>/dev/null | grep -vE "^\\[New|warning" | head -400', 240))
+                m.foto(f'70-sem-paineis-{i + 1}-depois')
+        m.fim()
+    diz(f'### PRIMEIRAS SESSÕES: {maus} falhas em {n}'); return maus
+
 def poe_correcao(por):
     l, dev, op = abre_disco(); corre('mount', '-o', op, dev, T + '/m'); o = 'pacotes/tugadc-definicoes/usr/lib/'; d = T + '/m/usr/lib/'
     for f in ('systemd/system/sddm.service.d/10-tugadc.conf', 'systemd/system/tugadc-entrada.service', 'tugadc/espera-plymouth', 'tugadc/vigia-entrada'):
@@ -224,6 +250,10 @@ def main():
     if n and os.environ.get('COMPARAR') == 'sim':
         poe_correcao(False); primeiros(n, False); poe_correcao(True)
     if n: verifica(f'{n} primeiros arranques com ecrã de entrada', primeiros(n, True) == 0)
+    k = int(os.environ.get('SESSOES') or 0)
+    if k:
+        if os.environ.get('COMPARAR') == 'sim': poe_correcao(True)
+        verifica(f'{k} primeiras sessões com painéis', primeiras_sessoes(k) == 0)
     m = arranca('20-primeiro')
     r = m.cmd('. /etc/os-release; echo $PRETTY_NAME; findmnt -no FSTYPE,SOURCE /; systemctl is-system-running --wait; systemctl --failed --no-legend --plain; dpkg -l | grep -E "live-|calamares|tugadc|grub-" | cut -c1-70; mokutil --sb-state 2>/dev/null; cat /etc/default/keyboard | grep LAYOUT; cat /etc/default/locale; cat /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null | head; swapon', 120); diz(r)
     verifica('nome do sistema', 'TUGADC' in r); verifica('sem serviços a falhar', '.service' not in r.split('dpkg')[0].split('\nii')[0]); verifica('instalador retirado', 'calamares' not in r and 'live-boot' not in r)

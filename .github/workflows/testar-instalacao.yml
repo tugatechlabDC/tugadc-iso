@@ -24,6 +24,11 @@ on:
         required: false
         default: ""
 
+      sessoes:
+        description: "Quantas vezes repetir a primeira entrada no ambiente"
+        required: false
+        default: "3"
+
 permissions:
   contents: write
   actions: read
@@ -50,7 +55,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq --no-install-recommends qemu-system-x86 ovmf imagemagick ntfs-3g dosfstools cryptsetup-bin btrfs-progs
-          sudo env COMPARAR="${{ inputs.comparar }}" REINICIOS="${{ inputs.reinicios }}" python3 -u scripts/testar-instalacao.py "$(ls iso/*.iso)" ${{ matrix.cenario }} fotografias 2>&1 | tee registo-${{ matrix.cenario }}.txt
+          sudo env SESSOES="${{ inputs.sessoes }}" COMPARAR="${{ inputs.comparar }}" REINICIOS="${{ inputs.reinicios }}" python3 -u scripts/testar-instalacao.py "$(ls iso/*.iso)" ${{ matrix.cenario }} fotografias 2>&1 | tee registo-${{ matrix.cenario }}.txt
           exit "${PIPESTATUS[0]}"
       - if: always()
         run: cp registo-*.txt fotografias/ || true
