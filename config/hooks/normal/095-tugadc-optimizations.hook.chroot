@@ -53,9 +53,9 @@ for p in task-kde-desktop kde-standard kde-full akonadi-server kdepim-runtime km
 done
 
 echo "TUGADC: extras"
-for f in /usr/bin/htop /usr/bin/fastfetch /usr/share/tugadc/fastfetch/logotipo.txt /usr/bin/setleds \
-    /usr/bin/tugadc-kernel-installer /usr/bin/dkms /usr/bin/mokutil /usr/bin/sbsign; do
-    [ -e "$f" ] || falha "falta $f"
+for p in htop fastfetch setleds tugadc-kernel-installer dkms mokutil sbsign; do
+    PATH=/usr/sbin:/usr/bin:/sbin:/bin command -v "$p" || falha "falta o programa $p"
 done
+[ -s /usr/share/tugadc/fastfetch/logotipo.txt ] || falha "falta o logotipo do Fastfetch"
 x=/usr/lib/firefox-esr/distribution/extensions/uBlock0@raymondhill.net.xpi
 [ -s "$x" ] || falha "falta o uBlock Origin"
