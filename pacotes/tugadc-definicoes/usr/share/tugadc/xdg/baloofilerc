@@ -1,2 +1,6 @@
+# Se o utilizador ligar a pesquisa, so se guardam os nomes dos ficheiros, nao o conteudo
 [Basic Settings]
 Indexing-Enabled=false
+
+[General]
+only basic indexing=true

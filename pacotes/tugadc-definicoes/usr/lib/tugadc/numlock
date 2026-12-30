@@ -1,0 +1,8 @@
+#!/bin/sh
+# Liga o teclado numerico nas consolas de texto.
+# No ecra de entrada trata disso o SDDM; no ambiente, o Plasma (kcminputrc).
+for t in 1 2 3 4 5 6; do
+    [ -c /dev/tty$t ] || continue
+    setleds -D +num < /dev/tty$t 2>/dev/null || true
+done
+exit 0

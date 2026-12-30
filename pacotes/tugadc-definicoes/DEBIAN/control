@@ -1,11 +1,11 @@
 Package: tugadc-definicoes
-Version: 0.3.0
+Version: 0.4.0
 Architecture: all
 Maintainer: David Caixinha <david@tugadc.invalid>
 Section: kde
 Priority: optional
 Depends: tugadc-visual (>= 1.2.0), tugadc-icones, tugadc-widgets
-Recommends: systemd-zram-generator, libnotify-bin
+Recommends: zram-tools, libnotify-bin, fastfetch
 Description: identidade e definições por defeito da TUGADC
  Nome do sistema, tema escuro, apps por defeito, memória comprimida e teclado
  do Plasma igual ao do sistema. As escolhas de cada utilizador têm sempre

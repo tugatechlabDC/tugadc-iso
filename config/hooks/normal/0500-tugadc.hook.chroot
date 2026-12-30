@@ -67,7 +67,7 @@ for m in escuro claro; do
     done
 done
 [ -x /usr/bin/tugadc-cursores ] || falha "tugadc-cursores nao pode ser executado"
-[ -e /usr/lib/systemd/system-generators/zram-generator ] || falha "falta o zram-generator"
+[ -e /usr/lib/systemd/system/zramswap.service ] || falha "falta o zram-tools"
 [ -e /etc/systemd/system/sockets.target.wants/cups.socket ] || falha "a impressao nao arranca a pedido"
 [ ! -e /etc/systemd/system/multi-user.target.wants/cups.service ] || falha "a impressao arranca sempre"
 for f in /usr/lib/tugadc/* /usr/bin/tugadc-* /usr/sbin/tugadc-*; do

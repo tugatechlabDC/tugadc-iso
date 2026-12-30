@@ -20,7 +20,7 @@ def verifica(nome, ok, extra=''):
     if not ok: falhas.append(nome)
 
 class Maquina:
-    def __init__(s, cd, descartar=False):
+    def __init__(s, cd, descartar=False, mais=()):
         for f in ('qmp', 'serie'):
             if os.path.exists(f'{T}/{f}'): os.remove(f'{T}/{f}')
         a = ['qemu-system-x86_64', '-machine', 'q35' + (',smm=on' if UEFI else ''), '-accel', 'kvm', '-cpu', 'host', '-smp', '4', '-m', '8192',
@@ -31,6 +31,7 @@ class Maquina:
             a += ['-global', 'driver=cfi.pflash01,property=secure,value=on',
                   '-drive', 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.ms.fd', '-drive', f'if=pflash,format=raw,file={T}/vars.fd']
         a += ['-cdrom', iso, '-boot', 'd'] if cd else ['-boot', 'c']
+        a += list(mais)
         s.p = sp.Popen(a, stderr=sp.STDOUT, stdout=open(f'{pasta}/{cenario}-qemu.txt', 'a'))
         for _ in range(50):
             time.sleep(0.3)
@@ -246,6 +247,45 @@ def poe_correcao(por):
     if por: os.makedirs(os.path.dirname(w), exist_ok=True); os.symlink('../tugadc-entrada.service', w)
     corre('umount', T + '/m'); fecha_disco(l)
 
+U = 'sudo -u davidt env HOME=/home/davidt XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus LANG=pt_PT.UTF-8 WAYLAND_DISPLAY=wayland-0 XDG_CURRENT_DESKTOP=KDE XDG_CONFIG_DIRS=/usr/share/tugadc/xdg:/etc/xdg '
+
+def extras(m):
+    """o que entrou na 0.4: afinações, app de kernels, NumLock, Fastfetch, Firefox"""
+    r = m.cmd('sysctl vm.swappiness vm.vfs_cache_pressure vm.dirty_ratio vm.dirty_background_ratio vm.max_map_count vm.page-cluster net.core.default_qdisc net.ipv4.tcp_congestion_control; zramctl; swapon; lsmod | grep -E "^(ntsync|tcp_bbr|sch_fq) "; ls -l /dev/ntsync'); diz(r)
+    for x in ('swappiness = 100', 'vfs_cache_pressure = 50', 'dirty_ratio = 10', 'dirty_background_ratio = 5', 'max_map_count = 2147483642', 'default_qdisc = fq', 'congestion_control = bbr'):
+        verifica('sysctl ' + x, x in r)
+    verifica('zram com zstd', 'zstd' in r and '/dev/zram0' in r.split('NAME')[-1]); verifica('ntsync', re.search(r'^ntsync ', r, re.M) and '/dev/ntsync' in r)
+    r = m.cmd('for i in /sys/class/leds/*numlock*; do echo $i $(cat $i/brightness); done'); diz(r); verifica('NumLock ligado no ambiente', re.search(r'numlock 1', r) and not re.search(r'numlock 0', r))
+    r = m.cmd('apt-get update 2>&1 | tail -12; echo ---; apt-cache policy tugadc-kernel-installer; ls /usr/share/applications | grep -iE "calam|instal|kernel|htop"; which htop fastfetch dkms', 180); diz(r)
+    verifica('apt sem erros nem avisos', not re.search(r'^(E|W|Err|N):', r.split('---')[0], re.M)); verifica('app de kernels ligada ao repositório', 'tugatechlabdc.github.io' in r); verifica('sem outro instalador', 'calamares' not in r)
+    m.cmd(f'({U} konsole --hold -e fastfetch &) >/dev/null 2>&1', 5); time.sleep(9); m.foto('50-fastfetch'); m.cmd('pkill konsole')
+    m.cmd(f'({U} tugadc-kernel-installer &) >/dev/null 2>&1', 5); time.sleep(14); m.foto('51-app-kernels'); m.cmd('pkill -f tugadc_kernel; pkill -f tugadc-kernel-installer')
+    m.cmd(f'({U} firefox-esr "about:preferences#general" &) >/dev/null 2>&1', 5); time.sleep(25); m.foto('52-firefox')
+    m.cmd(f'{U} firefox-esr about:addons >/dev/null 2>&1', 15); time.sleep(8); m.foto('53-firefox-extensoes')
+    r = m.cmd('find /home/davidt -name extensions.json | head; python3 -c "import json,glob; [print(a[\'id\'],a[\'version\'],a[\'active\'],a[\'location\']) for f in glob.glob(\'/home/davidt/**/extensions.json\',recursive=True,include_hidden=True) for a in json.load(open(f))[\'addons\'] if a[\'type\']==\'extension\']"'); diz(r)
+    verifica('uBlock Origin ativo no Firefox', re.search(r'uBlock0@raymondhill.net \S+ True', r)); m.cmd('pkill firefox', 5); time.sleep(3)
+    m.cmd(f'({U} systemsettings kcm_wallpaper &) >/dev/null 2>&1', 5); time.sleep(10); m.foto('54-wallpapers'); m.cmd('pkill systemsettings'); time.sleep(2)
+
+def outro_kernel(m):
+    """instala o kernel de tempo real com a app da TUGADC, escolhe-o e arranca com ele"""
+    H = '/usr/lib/tugadc-kernel-installer/helper'
+    r = m.cmd(f'uname -r; {H} install debian-rt 2>&1 | tail -25; ls /boot; ls /etc/kernel/postinst.d', 900); diz(r)
+    v = re.findall(r'vmlinuz-(\S*rt\S*)', r); verifica('kernel novo instalado', bool(v))
+    if not v: return m
+    r = m.cmd(f'ls -l /boot/initrd.img-{v[0]}; {H} default {v[0]}; grep -c "{v[0]}" /boot/grub/grub.cfg; cat /etc/default/grub.d/90-tugadc-kernel.cfg', 200); diz(r)
+    m.cmd('sync; systemctl poweroff', 5); time.sleep(20); m.fim()
+    m = arranca('55-outro-kernel'); r = m.cmd('uname -r; mokutil --sb-state; systemctl --failed --no-legend --plain; ls /lib/modules'); diz(r)
+    verifica('arranca com o kernel novo', r.startswith(v[0]) or '\n' + v[0] in r.split('SecureBoot')[0])
+    return m
+
+def discos():
+    """cada tipo de disco recebe o escalonador certo"""
+    for n in ('hdd', 'ssd', 'nvme'): corre('truncate', '-s', '64M', f'{T}/{n}.img')
+    m = Maquina(False, True, ['-device', 'ich9-ahci,id=ah', '-drive', f'if=none,id=h,format=raw,file={T}/hdd.img', '-device', 'ide-hd,drive=h,bus=ah.0,rotation_rate=7200',
+        '-drive', f'if=none,id=s,format=raw,file={T}/ssd.img', '-device', 'ide-hd,drive=s,bus=ah.1,rotation_rate=1', '-drive', f'if=none,id=n,format=raw,file={T}/nvme.img', '-device', 'nvme,drive=n,serial=teste'])
+    r = m.cmd('for d in /sys/block/sd* /sys/block/nvme*; do echo $(basename $d) rot=$(cat $d/queue/rotational) $(cat $d/queue/scheduler); done') if m.consola(120) else ''; diz(r); m.fim()
+    verifica('disco mecânico com bfq', re.search(r'sd\w rot=1 .*\[bfq\]', r)); verifica('SSD com mq-deadline', re.search(r'sd\w rot=0 .*\[mq-deadline\]', r)); verifica('NVMe com none', re.search(r'nvme\S+ .*\[none\]', r))
+
 def main():
     prepara(); instala()
     try: abre_consola_de_testes()
@@ -263,6 +303,7 @@ def main():
     verifica('nome do sistema', 'TUGADC' in r); verifica('sem serviços a falhar', '.service' not in r.split('dpkg')[0].split('\nii')[0]); verifica('instalador retirado', 'calamares' not in r and 'live-boot' not in r)
     diz(m.cmd('cat /var/log/tugadc-instalacao.log | tail -60'))
     diz(m.cmd('journalctl -b -p err --no-pager | tail -25; cat /sys/kernel/mm/transparent_hugepage/enabled; id davidt; ls -la /boot /boot/efi/EFI 2>/dev/null'))
+    if cenario != 'bios': extras(m)
     if cenario == 'bios':
         time.sleep(150)
         r = m.cmd('free -m; ps -eo pss,args --sort=-pss | head -16 | cut -c1-110; echo CUPS=$(systemctl is-active cups.service); systemctl status cups.service cups.socket --no-pager -l | head -30; ss -xp | grep -i cups; for i in $(ss -xp | grep cups.sock | awk "{print \\$8}"); do ss -xp | awk -v i=$i "\\$6==i"; done; grep -l libcups /proc/[0-9]*/maps | cut -d/ -f3 | xargs ps -o pid,args -p | cut -c1-120'); diz(r)
@@ -290,9 +331,10 @@ def main():
         abre_consola_de_testes(); m = arranca('40-restaurado'); r = m.cmd('findmnt -no FSROOT /; ls /usr/games/sl 2>&1; systemctl --failed --no-legend --plain; tugadc-pontos lista'); diz(r)
         verifica('sistema recuperado', '/@\n' in r + '\n' and 'No such file' in r)
     else:
-        diz(m.cmd('free -m; tugadc-pontos lista; efibootmgr 2>/dev/null; lsblk -f')); m.foto('25-fim')
+        diz(m.cmd('free -m; tugadc-pontos lista; efibootmgr 2>/dev/null; lsblk -f')); m.foto('25-fim'); m = outro_kernel(m)
     m.cmd('sync; systemctl poweroff', 5); time.sleep(12)
     open(f'{pasta}/{cenario}-serie.txt', 'w').write(m.log); m.fim()
+    if cenario == 'bios': discos()
 
 try: main()
 finally:

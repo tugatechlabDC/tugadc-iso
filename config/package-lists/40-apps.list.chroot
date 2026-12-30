@@ -2,6 +2,7 @@ plasma-discover
 plasma-discover-backend-flatpak
 ?plasma-discover-backend-fwupd
 firefox-esr
+# a extensao uBlock Origin e juntada em scripts/construir.sh
 firefox-esr-l10n-pt-pt
 firefox-esr-l10n-pt-br
 firefox-esr-l10n-es-es
@@ -18,3 +19,5 @@ okular
 kde-spectacle
 vlc
 ?vlc-l10n
+htop
+fastfetch

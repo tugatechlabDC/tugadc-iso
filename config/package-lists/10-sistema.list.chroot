@@ -69,11 +69,6 @@ e2fsprogs
 # avisos de atualizacoes
 libnotify-bin
 kdialog
-# memoria comprimida
-systemd-zram-generator
-# microcodigo do processador
-amd64-microcode
-intel-microcode
 wireless-regdb
 # maquinas virtuais
 ?qemu-guest-agent

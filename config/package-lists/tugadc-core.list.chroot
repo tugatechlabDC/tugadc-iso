@@ -1,0 +1,44 @@
+# TUGADC: kernels, compilacao de modulos e memoria comprimida.
+# Um "?" no inicio marca um pacote opcional: se nao existir no Debian, e ignorado.
+
+# app de kernels da TUGADC. Vem do repositorio APT proprio: ver repositorio/LEIA-ME.md
+tugadc-kernel-installer
+# o que a app recomenda (a ISO nao instala os "recomendados" sozinha)
+openssl
+patch
+qt6-svg-plugins
+
+# memoria comprimida: a configuracao esta em config/includes.chroot/etc/default/zramswap
+zram-tools
+
+# compilar modulos (DKMS), por exemplo o driver da NVIDIA
+dkms
+linux-headers-amd64
+
+# Secure Boot: registar chaves e assinar kernels
+mokutil
+sbsigntool
+
+# firmware e microcodigo
+firmware-linux
+firmware-linux-nonfree
+amd64-microcode
+intel-microcode
+
+# ---------------------------------------------------------------------------
+# PACOTES QUE NAO DEVEM ENTRAR, para a ISO se manter leve.
+# Nao se instalam por duas razoes: a ISO e feita sem os "recomendados"
+# (--apt-recommends false) e nenhuma lista usa os conjuntos completos do KDE.
+# O hook 095-tugadc-optimizations para a construcao se algum aparecer.
+#
+#   task-kde-desktop, kde-standard, kde-full   conjuntos completos, trazem tudo o resto
+#   akonadi-server, kdepim-runtime             base de dados do correio e calendario, sempre ligada
+#   kmail, korganizer, kontact, kaddressbook   correio, agenda e contactos
+#   libreoffice-core                           escritorio (vira a app da TUGADC)
+#   dragonplayer, juk, k3b, konqueror          repetem o VLC e o Firefox
+#   plasma-welcome                             janela de boas-vindas do KDE
+#   packagekit-gtk3-module, gnome-software     outra loja
+#   modemmanager                               modems 4G
+#   apache2, exim4-base, postfix               servidores
+#   systemd-zram-generator                     faz o mesmo que o zram-tools; os dois juntos chocam
+# ---------------------------------------------------------------------------

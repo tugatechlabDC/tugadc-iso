@@ -1,0 +1,7 @@
+# TUGADC: memória comprimida (zram-tools)
+# Algoritmo: o zstd é o que comprime mais
+ALGO=zstd
+# Tamanho, em percentagem da RAM. Só ocupa memória à medida que é usada
+PERCENT=50
+# Prioridade: usa-se antes de qualquer swap no disco
+PRIORITY=100

@@ -19,8 +19,8 @@ cp -r ../tema-grub boot/grub/themes/tugadc
 COMUM="boot=live components username=tugadc user-fullname=TUGADC hostname=tugadc quiet splash loglevel=3"
 
 # codigo | nome | teclado | fuso | textos do menu
-IDIOMAS='pt_PT|Português (Portugal)|pt|Europe/Lisbon|Experimentar a TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se a pen ou o DVD está em bom estado|Definições da placa-mãe (UEFI)|Desligar|Instalar a TUGADC
-pt_BR|Português (Brasil)|br|America/Sao_Paulo|Experimentar a TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se o pen drive ou o DVD está em bom estado|Configurações da placa-mãe (UEFI)|Desligar|Instalar a TUGADC
+IDIOMAS='pt_PT|Português (Portugal)|pt|Europe/Lisbon|Experimentar o TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se a pen ou o DVD está em bom estado|Definições da placa-mãe (UEFI)|Desligar|Instalar o TUGADC
+pt_BR|Português (Brasil)|br|America/Sao_Paulo|Experimentar o TUGADC|Escolha o idioma|Modo gráfico seguro|Verificar se o pen drive ou o DVD está em bom estado|Configurações da placa-mãe (UEFI)|Desligar|Instalar o TUGADC
 es_ES|Español|es|Europe/Madrid|Probar TUGADC|Elija el idioma|Modo gráfico seguro|Comprobar si el USB o el DVD está en buen estado|Configuración de la placa base (UEFI)|Apagar|Instalar TUGADC
 fr_FR|Français|fr|Europe/Paris|Essayer TUGADC|Choisir la langue|Mode graphique sans échec|Vérifier la clé USB ou le DVD|Paramètres de la carte mère (UEFI)|Éteindre|Installer TUGADC
 en_US|English|us|Etc/UTC|Try TUGADC|Choose your language|Safe graphics mode|Check the USB drive or DVD for errors|Motherboard settings (UEFI)|Shut down|Install TUGADC

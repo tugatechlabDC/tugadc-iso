@@ -1,0 +1,61 @@
+#!/bin/sh
+# Corre dentro do sistema da ISO, depois do 0500-tugadc: ativa e confirma as otimizacoes
+set -e
+falha() { echo "ERRO: $*" >&2; exit 1; }
+
+echo "TUGADC: memoria comprimida"
+systemctl enable zramswap.service
+
+echo "TUGADC: permissoes"
+for f in /etc/default/zramswap /etc/sysctl.d/99-tugadc-performance.conf \
+    /etc/udev/rules.d/60-ioschedulers.rules /etc/modules-load.d/tugadc.conf; do
+    [ -e "$f" ] || falha "falta $f"
+    chown root:root "$f"
+    chmod 644 "$f"
+done
+# o que esta em /etc/skel e copiado para cada utilizador novo
+chown -R root:root /etc/skel
+find /etc/skel -type d -exec chmod 755 {} +
+find /etc/skel -type f -exec chmod 644 {} +
+
+echo "TUGADC: um so instalador no menu"
+# a entrada "Instalar Sistema" do Calamares abre-o sem o aspeto nem as opcoes da TUGADC
+rm -f /usr/share/applications/calamares.desktop /usr/share/applications/install-debian.desktop
+[ -e /usr/share/applications/tugadc-instalador.desktop ] || falha "falta o instalador da TUGADC"
+if grep -l '^Exec=.*calamares' /usr/share/applications/*.desktop; then falha "ha outro instalador no menu"; fi
+
+echo "TUGADC: repositorio da app de kernels"
+f=/etc/apt/sources.list.d/tugadc-kernel-installer.sources
+[ -e "$f" ] || falha "falta $f"
+[ -e "$(sed -n 's/^Signed-By: *//p' "$f")" ] || falha "falta a chave do repositorio"
+cat "$f"
+
+echo "TUGADC: sysctl"
+# aqui so se confirma o ficheiro: os valores aplicam-se quando o sistema arranca
+grep -qx 'vm.swappiness = 100' /etc/sysctl.d/99-tugadc-performance.conf || falha "sysctl"
+for m in ntsync tcp_bbr sch_fq bfq zram; do
+    for k in /lib/modules/*; do
+        modinfo -k "${k##*/}" "$m" >/dev/null 2>&1 || falha "o kernel ${k##*/} nao tem o modulo $m"
+    done
+done
+
+echo "TUGADC: kernels instalados mais tarde"
+# e isto que atualiza o arranque quando entra ou sai um kernel, no sistema instalado
+[ -x /etc/kernel/postinst.d/initramfs-tools ] || falha "o initramfs nao se atualiza com um kernel novo"
+
+echo "TUGADC: o que nao deve entrar"
+for p in task-kde-desktop kde-standard kde-full akonadi-server kdepim-runtime kmail korganizer kontact \
+    kaddressbook libreoffice-core dragonplayer juk k3b konqueror plasma-welcome packagekit-gtk3-module \
+    gnome-software modemmanager apache2 exim4-base postfix systemd-zram-generator; do
+    if dpkg-query -W -f '${db:Status-Status}' "$p" 2>/dev/null | grep -qx installed; then
+        falha "o pacote $p entrou na ISO"
+    fi
+done
+
+echo "TUGADC: extras"
+for f in /usr/bin/htop /usr/bin/fastfetch /usr/share/tugadc/fastfetch/logotipo.txt /usr/bin/setleds \
+    /usr/bin/tugadc-kernel-installer /usr/bin/dkms /usr/bin/mokutil /usr/bin/sbsign; do
+    [ -e "$f" ] || falha "falta $f"
+done
+x=/usr/lib/firefox-esr/distribution/extensions/uBlock0@raymondhill.net.xpi
+[ -s "$x" ] || falha "falta o uBlock Origin"

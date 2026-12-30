@@ -1,0 +1,12 @@
+[Unit]
+Description=Ligar o teclado numérico (NumLock)
+
+After=systemd-vconsole-setup.service console-setup.service
+Before=sddm.service getty.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/tugadc/numlock
+
+[Install]
+WantedBy=multi-user.target

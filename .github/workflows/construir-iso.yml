@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publicar:
-        description: "Publicar também em Releases (como versão de teste)"
+        description: "Publicar logo em Releases (ou usa depois Publicar ISO, já com a ISO testada)"
         type: boolean
         default: false
 
@@ -78,16 +78,4 @@ jobs:
         if: inputs.publicar
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          v=$(cat VERSAO)
-          cd saida
-          iso=$(ls ./*.iso)
-          nota="Versão de teste. Não usar em computadores com dados importantes."
-          # o GitHub só aceita ficheiros até 2 GB
-          if [ "$(stat -c %s "$iso")" -ge 2147483648 ]; then
-            split -b 1900M -d "$iso" "$iso.parte"
-            rm "$iso"
-            nota="$nota A ISO vai em partes. Para as juntar: cat ${iso#./}.parte* > ${iso#./}"
-          fi
-          gh release create "v$v-${{ github.run_number }}" ./* --prerelease \
-            --title "TUGADC $v (teste ${{ github.run_number }})" --notes "$nota"
+        run: scripts/publicar.sh saida

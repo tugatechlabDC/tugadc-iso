@@ -1,4 +1,5 @@
 [KDE]
+AnimationDurationFactor=0.5
 LookAndFeelPackage=org.tugadc.escuro
 DefaultLightLookAndFeel=org.tugadc.claro
 DefaultDarkLookAndFeel=org.tugadc.escuro

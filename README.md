@@ -3,7 +3,7 @@
 Distribuição Linux portuguesa, baseada em Debian testing com KDE Plasma.
 Criada por David Caixinha. Este repositório constrói a ISO.
 
-**Estado: 0.3, em teste.** Arranca a partir de uma pen para experimentar e já se instala no disco.
+**Estado: 0.4, em teste.** Arranca a partir de uma pen para experimentar e já se instala no disco.
 
 ## Construir a ISO no GitHub
 
@@ -13,7 +13,10 @@ Criada por David Caixinha. Este repositório constrói a ISO.
    - `tugadc-iso`: a ISO, a soma SHA-256 e a lista de pacotes
    - `fotografias-do-teste`: imagens da ISO a arrancar em BIOS e em UEFI
 
-Se ligares a opção **Publicar também em Releases**, a ISO fica disponível para toda a gente. Se passar de 2 GB, vai dividida em partes.
+Para a disponibilizar a toda a gente:
+
+1. Corre **Testar instalação**, que a instala em três máquinas virtuais.
+2. Corre **Publicar ISO**. Fica em Releases; se passar de 2 GB, vai dividida em partes.
 
 ## Construir no teu PC
 
@@ -37,12 +40,14 @@ A ISO fica na pasta `saida/`.
 |---|---|
 | `config/package-lists/` | Pacotes da ISO. Um `?` marca os opcionais |
 | `config/hooks/normal/` | Definições aplicadas ao sistema e menu de arranque |
+| `config/includes.chroot/etc/` | Desempenho: `zramswap`, `sysctl`, discos e módulos do kernel |
+| `repositorio/` | Ligação ao repositório APT da app de kernels |
 | `pacotes/tugadc-visual/` | GRUB, Plymouth, SDDM, animação de entrada, temas, painéis e wallpapers |
 | `pacotes/tugadc-icones/` | Ícones Kora e cursores Future |
 | `pacotes/tugadc-widgets/` | Laetum Control Center, Mike Desktop e ChatAI |
 | `pacotes/tugadc-instalador/` | Instalador Calamares: visual, banners, traduções e opções de disco. Vê `usr/share/doc/tugadc-instalador/LEIA-ME` |
 | `pacotes/tugadc-pontos/` | Pontos de restauro com Btrfs, também no menu de arranque |
-| `pacotes/tugadc-definicoes/` | Nome do sistema, tema escuro, apps por defeito e memória comprimida |
+| `pacotes/tugadc-definicoes/` | Nome do sistema, definições do Plasma e do Firefox, NumLock e Fastfetch |
 | `scripts/` | Construção, verificação dos pacotes e teste de arranque |
 | `VERSAO` | Número da versão (mudar também em `tugadc-definicoes/usr/lib/os-release`) |
 
@@ -58,6 +63,8 @@ A TUGADC inclui trabalho de outros autores, com pequenas adaptações:
 - [Laetum Control Center](https://github.com/PcmciaKai/Laetum-Control-Center), de PcmciaKai (GPL-3)
 - [Mike Desktop](https://github.com/MikeDevQH/plasma6-widget-desktop), de MikeDevQH (GPL-3)
 - [ChatAI](https://github.com/DenysMb/ChatAI-Plasmoid), de Denys Madureira e Bruno Gonçalves (GPL-2 ou posterior)
+
+A ISO inclui também a extensão [uBlock Origin](https://github.com/gorhill/uBlock), de Raymond Hill (GPL-3), sem alterações.
 
 As alterações estão indicadas em `pacotes/*/usr/share/doc/*/copyright`.
 

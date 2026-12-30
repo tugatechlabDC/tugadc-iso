@@ -1,0 +1,12 @@
+{
+ "KPlugin": {
+  "Authors": [
+   {
+    "Name": "David Caixinha"
+   }
+  ],
+  "Id": "TUGADC-LINUX-Escuro",
+  "License": "CC-BY-SA-4.0",
+  "Name": "TUGADC LINUX (escuro)"
+ }
+}

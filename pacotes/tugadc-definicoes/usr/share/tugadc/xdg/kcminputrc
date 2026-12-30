@@ -1,2 +1,6 @@
 [Mouse]
 cursorTheme=Future-TUGADC-escuro
+
+[Keyboard]
+# teclado numerico: 0 = ligado, 1 = desligado, 2 = nao mexer
+NumLock=0

@@ -14,7 +14,7 @@ rm -f /etc/apt/sources.list.d/debian.sources
 echo "deb http://deb.debian.org/debian testing $AREAS" > /etc/apt/sources.list
 apt-get update
 apt-get install -y --no-install-recommends live-build debootstrap ca-certificates \
-    xorriso mtools dosfstools squashfs-tools rsync file cpio qt6-l10n-tools
+    xorriso mtools dosfstools squashfs-tools rsync file cpio qt6-l10n-tools curl jq unzip
 echo "::endgroup::"
 
 # tudo o que é gerado fica em construcao/
@@ -30,6 +30,34 @@ chmod 755 construcao/config/hooks/normal/*
 
 echo "::group::Verificar pacotes"
 scripts/verificar-pacotes.sh
+echo "::endgroup::"
+
+echo "::group::App de kernels e uBlock Origin"
+# A app de kernels vem do repositório APT próprio; o apt confirma a assinatura.
+# O .deb já traz a ligação ao repositório e a chave, por isso não se usa config/archives:
+# a mesma ligação em dois ficheiros faz o apt parar com "Conflicting values set for option Signed-By".
+REPO=$(sed -n 's/^URIs: *//p' repositorio/tugadc-kernel-installer.sources)
+mkdir -p construcao/config/packages.chroot construcao/config/includes.chroot
+curl -fsSL --retry 5 --retry-delay 10 -o /dev/null "$REPO/dists/stable/InRelease" \
+    || { echo "::error::O repositório $REPO não responde. Confirma que está público e com o GitHub Pages ligado."; exit 1; }
+install -m 644 repositorio/tugadc.gpg /usr/share/keyrings/tugadc-kernel-installer.gpg
+install -m 644 repositorio/tugadc-kernel-installer.sources /etc/apt/sources.list.d/
+apt-get update
+(cd construcao/config/packages.chroot && apt-get download tugadc-kernel-installer && ls -l)
+rm /etc/apt/sources.list.d/tugadc-kernel-installer.sources
+apt-get update -qq
+
+# uBlock Origin: a extensão oficial, assinada pela Mozilla. Em cada perfil novo o Firefox
+# instala-a a partir daqui, sem internet; depois atualiza-se sozinha. O pacote do Debian
+# saiu do testing em dezembro de 2026, com uma falha de segurança por corrigir.
+UBO=uBlock0@raymondhill.net
+curl -fsSL --retry 5 https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/ -o /tmp/ubo.json
+[ "$(jq -r .guid /tmp/ubo.json)" = "$UBO" ]
+curl -fsSL --retry 5 "$(jq -r .current_version.file.url /tmp/ubo.json)" -o /tmp/ubo.xpi
+echo "$(jq -r .current_version.file.hash /tmp/ubo.json | sed 's/^sha256://')  /tmp/ubo.xpi" | sha256sum -c
+unzip -l /tmp/ubo.xpi | grep -q 'META-INF/mozilla.rsa'
+echo "uBlock Origin $(jq -r .current_version.version /tmp/ubo.json)"
+install -D -m 644 /tmp/ubo.xpi "construcao/config/includes.chroot/usr/lib/firefox-esr/distribution/extensions/$UBO.xpi"
 echo "::endgroup::"
 
 echo "::group::Pacotes TUGADC"
