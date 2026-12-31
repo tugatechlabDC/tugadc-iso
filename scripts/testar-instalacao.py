@@ -31,6 +31,10 @@ class Maquina:
             a += ['-global', 'driver=cfi.pflash01,property=secure,value=on',
                   '-drive', 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.ms.fd', '-drive', f'if=pflash,format=raw,file={T}/vars.fd']
         a += ['-cdrom', iso, '-boot', 'd'] if cd else ['-boot', 'c']
+        if mais:  # com mais discos, arrancar sempre pelo do sistema
+            i = next(i for i, x in enumerate(a) if x.startswith(f'file={disco}'))
+            a[i] = a[i].replace('if=virtio', 'if=none,id=d0'); a[i + 1:i + 1] = ['-device', 'virtio-blk-pci,drive=d0,bootindex=0']
+            a = a[:a.index('-boot')]
         a += list(mais)
         s.p = sp.Popen(a, stderr=sp.STDOUT, stdout=open(f'{pasta}/{cenario}-qemu.txt', 'a'))
         for _ in range(50):
@@ -185,6 +189,7 @@ def arranca(nome):
         m.foto(nome + '-sem-entrada'); diagnostico(m, nome)
         diz('### REINICIAR SDDM', m.cmd('systemctl restart sddm; sleep 15; pgrep -a "sddm|Xorg"; journalctl -b -u sddm --no-pager | tail -20', 60)); m.foto(nome + '-sddm-de-novo')
         diz('### UDEV', m.cmd('udevadm trigger -s drm -s graphics; sleep 10; pgrep -a "sddm|Xorg"; loginctl show-seat seat0', 60)); m.foto(nome + '-udev')
+    r = m.cmd('cat /sys/class/leds/*numlock*/brightness'); verifica(nome + ': NumLock no ecrã de entrada', '1' in r and '0' not in r, r.replace('\n', ' '))
     time.sleep(6); m.foto(nome + '-2-entrada')
     m.escreve(SENHA); m.tecla('ret')
     verifica(nome + ': ambiente aberto', m.espera('pgrep plasmashell >/dev/null', 60)); time.sleep(25); m.foto(nome + '-3-ambiente'); verifica(nome + ': painéis visíveis', tem_paineis(nome + '-3-ambiente'))
@@ -260,7 +265,7 @@ def extras(m):
     verifica('apt sem erros nem avisos', not re.search(r'^(E|W|Err|N):', r.split('---')[0], re.M)); verifica('app de kernels ligada ao repositório', 'tugatechlabdc.github.io' in r); verifica('sem outro instalador', 'calamares' not in r)
     m.cmd(f'({U} konsole --hold -e fastfetch &) >/dev/null 2>&1', 5); time.sleep(9); m.foto('50-fastfetch'); m.cmd('pkill konsole')
     m.cmd(f'({U} tugadc-kernel-installer &) >/dev/null 2>&1', 5); time.sleep(14); m.foto('51-app-kernels'); m.cmd('pkill -f tugadc_kernel; pkill -f tugadc-kernel-installer')
-    m.cmd(f'({U} firefox-esr "about:preferences#general" &) >/dev/null 2>&1', 5); time.sleep(25); m.foto('52-firefox')
+    m.cmd(f'({U} firefox-esr "about:preferences#general" &) >/dev/null 2>&1', 5); time.sleep(25); m.clica(485, 573, 4); m.foto('52-firefox')
     m.cmd(f'{U} firefox-esr about:addons >/dev/null 2>&1', 15); time.sleep(8); m.foto('53-firefox-extensoes')
     r = m.cmd('find /home/davidt -name extensions.json | head; python3 -c "import json,glob; [print(a[\'id\'],a[\'version\'],a[\'active\'],a[\'location\']) for f in glob.glob(\'/home/davidt/**/extensions.json\',recursive=True,include_hidden=True) for a in json.load(open(f))[\'addons\'] if a[\'type\']==\'extension\']"'); diz(r)
     verifica('uBlock Origin ativo no Firefox', re.search(r'uBlock0@raymondhill.net \S+ True', r)); m.cmd('pkill firefox', 5); time.sleep(3)
@@ -273,6 +278,7 @@ def outro_kernel(m):
     v = re.findall(r'vmlinuz-(\S*rt\S*)', r); verifica('kernel novo instalado', bool(v))
     if not v: return m
     r = m.cmd(f'ls -l /boot/initrd.img-{v[0]}; {H} default {v[0]}; grep -c "{v[0]}" /boot/grub/grub.cfg; cat /etc/default/grub.d/90-tugadc-kernel.cfg', 200); diz(r)
+    m.cmd(r"sed -i -E 's/^(\s*linux\s.*)$/\1 systemd.debug_shell=ttyS0/' /boot/grub/grub.cfg")  # a consola de testes: o update-grub tirou-a
     m.cmd('sync; systemctl poweroff', 5); time.sleep(20); m.fim()
     m = arranca('55-outro-kernel'); r = m.cmd('uname -r; mokutil --sb-state; systemctl --failed --no-legend --plain; ls /lib/modules'); diz(r)
     verifica('arranca com o kernel novo', r.startswith(v[0]) or '\n' + v[0] in r.split('SecureBoot')[0])

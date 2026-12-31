@@ -9,11 +9,13 @@
   },
   "display": {
     "separator": "  ",
+    // linhas compridas cortam-se, em vez de passarem por cima do simbolo
+    "disableLinewrap": true,
     "color": { "keys": "38;2;217;164;65", "title": "1;38;2;217;164;65" }
   },
   "modules": [
     "title", "separator", "os", "host", "kernel", "uptime", "packages", "shell",
-    "display", "de", "wm", "theme", "icons", "font", "cursor", "terminal",
+    "display", "de", "wm", "font", "terminal",
     "cpu", "gpu", "memory", "swap", "disk", "localip", "battery", "locale",
     "break", "colors"
   ]
