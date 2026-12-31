@@ -265,9 +265,10 @@ def extras(m):
     verifica('apt sem erros nem avisos', not re.search(r'^(E|W|Err|N):', r.split('---')[0], re.M)); verifica('app de kernels ligada ao repositório', 'tugatechlabdc.github.io' in r); verifica('sem outro instalador', 'calamares' not in r)
     m.cmd(f'({U} konsole --hold -e fastfetch &) >/dev/null 2>&1', 5); time.sleep(9); m.foto('50-fastfetch'); m.cmd('pkill konsole')
     m.cmd(f'({U} tugadc-kernel-installer &) >/dev/null 2>&1', 5); time.sleep(14); m.foto('51-app-kernels'); m.cmd('pkill -f tugadc_kernel; pkill -f tugadc-kernel-installer')
-    m.cmd(f'({U} firefox-esr "about:preferences#general" &) >/dev/null 2>&1', 5); time.sleep(25); m.clica(485, 573, 4); m.foto('52-firefox')
+    m.cmd(f'({U} firefox-esr "about:preferences#general" &) >/dev/null 2>&1', 5); time.sleep(25); m.clica(485, 573, 4); m.foto('52-firefox'); m.clica(1180, 330, 1); m.tecla('end'); time.sleep(3); m.foto('52-firefox-desempenho')
     m.cmd(f'{U} firefox-esr about:addons >/dev/null 2>&1', 15); time.sleep(8); m.foto('53-firefox-extensoes')
     r = m.cmd('find /home/davidt -name extensions.json | head; python3 -c "import json,glob; [print(a[\'id\'],a[\'version\'],a[\'active\'],a[\'location\']) for f in glob.glob(\'/home/davidt/**/extensions.json\',recursive=True,include_hidden=True) for a in json.load(open(f))[\'addons\'] if a[\'type\']==\'extension\']"'); diz(r)
+    diz('desempenho:', m.cmd('cat /etc/firefox-esr/tugadc.js | tail -3; grep -h defaultPerformance /home/davidt/.mozilla/firefox*/*/prefs.js /home/davidt/.config/mozilla/firefox/*/prefs.js'))
     verifica('uBlock Origin ativo no Firefox', re.search(r'uBlock0@raymondhill.net \S+ True', r)); m.cmd('pkill firefox', 5); time.sleep(3)
     m.cmd(f'({U} systemsettings kcm_wallpaper &) >/dev/null 2>&1', 5); time.sleep(10); m.foto('54-wallpapers'); m.cmd('pkill systemsettings'); time.sleep(2)
 
