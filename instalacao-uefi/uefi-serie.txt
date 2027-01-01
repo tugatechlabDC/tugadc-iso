@@ -1,0 +1,19 @@
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0008 "tugadc" from HD(1,GPT,DC16DFE7-C446-4E2C-AED7-2708A165CA79,0x800,0x96000)/\EFI\tugadc\shimx64.efi
+BdsDxe: starting Boot0008 "tugadc" from HD(1,GPT,DC16DFE7-C446-4E2C-AED7-2708A165 echo FI[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;start=573fe0ff66924304b2443b9907673b8f;user=root;hostname=tugadc-pc;machineid=dae142323fa0405aa2612c1368f5ce99;bootid=2accef41df0d41babc751527ca96bcf3;pid=313;pidfdid=12351;comm=(bash);servicename=debug-shell.service;invocationid=fdc528d8b655436b91252eab6a642577;type=service\[?2004hroot@tugadc-pc:/# id; echo FIM""1798837407901
+[?2004luid=0(root) gid=0(root) groups=0(root)
+FIM1798837407901
+stty -echo cols 200; export PS1= TERM=dumb PAGER=cat; echo FIM""1798837407909
+[?2004hroot@tugadc-pc:/# stty -echo cols 200; export PS1= TERM=dumb PAGER=cat; echo FIM"""1798837407909
+[?2004lFIM1798837407909
+SIM
+FIM1798837408920
+1
+FIM1798837408931
+FIM1798837417807
+SIM
+FIM1798837420818
+7.3.11+deb14-rt-amd64
+EFI variables are not supported on this system
+7.3.11+deb14-amd64  7.3.11+deb14-rt-amd64
+FIM1798837446844
+FIM1798837446863

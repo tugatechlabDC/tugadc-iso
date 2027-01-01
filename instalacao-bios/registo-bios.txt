@@ -1,0 +1,282 @@
+20:47:38 linha de arranque: linux /live/vmlinuz-7.3.11+deb14-amd64 boot=live components username=tugadc user-fullname=TUGADC hostname=tugadc quiet splash loglevel=3 locales=${idioma}.UTF-8 keyboard-layouts=${teclado} timezone=${fuso}
+20:47:51 OK    live: ambiente aberto 
+20:47:51 OK    live: a Welcome Live abre sozinha 
+20:48:12 1735 /usr/bin/python3 -I /usr/bin/tugadc-welcome-live --autostart
+Startup finished in 2.667s (kernel) + 5.008s (userspace) = 7.675s 
+graphical.target reached after 5.007s in userspace.
+               total        used        free      shared  buff/cache   available
+Mem:            7942         855        5753         121        1690        7086
+Swap:           3971           0        3971
+  PSS COMMAND
+174471 /usr/bin/plasmashell --no-respawn
+168468 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayland-disp
+76485 /usr/bin/python3 -I /usr/bin/tugadc-welcome-live --autostart
+40324 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_IVmSuy -listenfd 8 -listenfd 9 -displayfd 80 -wm 86 -roo
+23510 /usr/bin/kded6
+15889 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil
+13760 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde
+13473 /usr/bin/ksecretd
+12840 /usr/bin/ksmserver
+12595 /usr/bin/kaccess
+12237 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1
+20:48:13 openvpn.service disabled inactive
+avahi-daemon.service disabled inactive
+avahi-daemon.socket disabled inactive
+bluetooth.service enabled inactive
+---
+20:48:13 OK    live: OpenVPN e Avahi desligados 
+20:48:13 OK    live: Bluetooth ligado 
+20:48:13 OK    live: processos dispensáveis desligados 
+20:48:13 OK    live: sem KWalletManager 
+20:48:13 [QtQuickRendererSettings]
+SceneGraphBackend=software
+XDG_CONFIG_DIRS=/home/tugadc/.config/kdedefaults:/run/user/1000/tugadc-leve:/usr/share/tugadc/xdg:/etc/xdg
+170.381
+               total        used        free      shared  buff/cache   available
+Mem:            7942         861        5747         121        1690        7081
+Swap:           3971           0        3971
+launchers=applications:firefox-esr.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.discover.desktop,applications:org.kde.konsole.desktop,applications:systemsettings.desktop
+20:48:13 OK    live: modo leve na máquina virtual 
+20:48:13 OK    live: ordem das apps no painel 
+20:48:13 TUGADC Apps/	org.tugadc.WelcomeLive.desktop	
+TUGADC Apps/	tugadc-instalador.desktop	
+TUGADC Apps/	org.tugadc.KernelInstaller.desktop
+20:48:22 OK    live: org.tugadc.WelcomeLive em TUGADC Apps 
+20:48:22 OK    live: tugadc-instalador em TUGADC Apps 
+20:48:22 OK    live: org.tugadc.KernelInstaller em TUGADC Apps 
+20:48:22 OK    live: cada app só numa categoria 
+20:48:22 OK    live: sem pontos de restauro 
+20:50:22 live sem a janela de boas-vindas: total        used        free      shared  buff/cache   available
+Mem:            7942         812        5795         116        1687        7129
+Swap:           3971           0        3971
+20:56:50 instalação: 206 s
+20:56:54 OK    kernel no menu 
+20:56:54 OK    tema no menu 
+20:57:16 primeiro arranque com correção, 1: ok  
+20:57:34 primeiro arranque com correção, 2: ok  
+20:57:52 primeiro arranque com correção, 3: ok  
+20:57:52 ### COM CORREÇÃO: 0 falhas em 3; marca do Plymouth 0; a vigia atuou 0
+20:57:52 OK    3 primeiros arranques com ecrã de entrada 
+20:58:30 primeira sessão 1 (carga 0): painéis ao fim de 6 s
+20:59:19 primeira sessão 2 (carga 6): painéis ao fim de 13 s
+21:00:18 primeira sessão 3 (carga 14): painéis ao fim de 21 s
+21:00:19 ### PRIMEIRAS SESSÕES: 0 falhas em 3
+21:00:19 OK    3 primeiras sessões com painéis 
+21:00:35 OK    20-primeiro: arranca 
+21:00:38 OK    20-primeiro: ecrã de entrada 
+21:00:38 OK    20-primeiro: NumLock no ecrã de entrada 1
+21:00:50 OK    20-primeiro: ambiente aberto 
+21:01:16 OK    20-primeiro: painéis visíveis 
+21:01:16 TUGADC 0.5
+btrfs /dev/vda1[/@]
+running
+ii  grub-efi-amd64-bin                                    2.14-5      
+ii  grub-efi-amd64-signed                                 1+2.14+5    
+ii  grub-efi-amd64-unsigned                               2.14-5      
+ii  grub-pc                                               2.14-5      
+ii  grub-pc-bin                                           2.14-5      
+ii  tugadc-definicoes                                     0.5.0       
+ii  tugadc-icones                                         1.0.0       
+ii  tugadc-kernel-installer                               1.1.0       
+ii  tugadc-pontos                                         1.0.0       
+ii  tugadc-visual                                         1.5.0       
+ii  tugadc-widgets                                        1.0.0       
+XKBLAYOUT="pt"
+LANG=pt_PT.UTF-8
+LC_ADDRESS=pt_PT.UTF-8
+LC_IDENTIFICATION=pt_PT.UTF-8
+LC_MEASUREMENT=pt_PT.UTF-8
+LC_MONETARY=pt_PT.UTF-8
+LC_NAME=pt_PT.UTF-8
+LC_NUMERIC=pt_PT.UTF-8
+LC_PAPER=pt_PT.UTF-8
+LC_TELEPHONE=pt_PT.UTF-8
+LC_TIME=pt_PT.UTF-8
+deb http://deb.debian.org/debian/ testing main contrib non-free non-free-firmware
+deb-src http://deb.debian.org/debian/ testing main contrib non-free non-free-firmware
+deb http://security.debian.org/ testing-security main contrib non-free non-free-firmware
+deb-src http://security.debian.org/ testing-security main contrib non-free non-free-firmware
+# Atualizacoes do TUGADC Kernel Installer, pelo APT e pela loja Discover
+Types: deb
+URIs: https://tugatechlabdc.github.io/tugadc-kernel-installer
+Suites: stable
+Components: main
+Architectures: amd64
+]8;;device file or partition path\NAME]8;;\       ]8;;type of the device\TYPE]8;;\      ]8;;size of the swap area\SIZE]8;;\ ]8;;bytes in use\USED]8;;\ ]8;;swap priority\PRIO]8;;\
+/dev/zram0 partition 3.9G   0B  100
+21:01:16 OK    nome e versão do sistema 
+21:01:16 OK    sem serviços a falhar 
+21:01:16 OK    instalador retirado 
+21:01:16 Retirar o que so serve na pen
+Purging configuration files for live-boot (1:20250815) ...
+Purging configuration files for live-config-systemd (11.0.5) ...
+Purging configuration files for live-boot-initramfs-tools (1:20250815) ...
+Menu de arranque
+Selecting previously unselected package grub-pc.
+(Reading database ... 178568 files and directories currently installed.)
+Preparing to unpack .../grub/grub-pc_2.14-5_amd64.deb ...
+Unpacking grub-pc (2.14-5) ...
+Setting up grub-pc (2.14-5) ...
+Creating config file /etc/default/grub with new version
+Generating grub configuration file ...
+Found theme: /boot/grub/themes/tugadc/theme.txt
+Found linux image: /boot/vmlinuz-7.3.11+deb14-amd64
+Found initrd image: /boot/initrd.img-7.3.11+deb14-amd64
+Warning: os-prober will be executed to detect other bootable partitions.
+Its output will be used to detect bootable binaries on them and create new boot entries.
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+GRUB: ativo.
+Processing triggers for tugadc-definicoes (0.5.0) ...
+Processing triggers for hicolor-icon-theme (0.18-2) ...
+Processing triggers for tugadc-definicoes (0.5.0) ...
+Processing triggers for hicolor-icon-theme (0.18-2) ...
+(Reading database ... 177824 files and directories currently installed.)
+Purging configuration files for tugadc-welcome-live (1.0.1) ...
+Purging configuration files for cryptsetup (2:2.8.9-1) ...
+Purging configuration files for rsync (3.5.2+ds1-2) ...
+2027-01-01_20-55-11
+21:01:16 Jan 01 21:00:37 tugadc-pc (systemd)[834]: PAM (systemd-user) /usr/lib/pam.d is not supported on this system; see /usr/share/doc/libpam0g/Debian-PAM-MiniPolicy.gz
+Jan 01 21:00:47 tugadc-pc (systemd)[923]: PAM (systemd-user) /usr/lib/pam.d is not supported on this system; see /usr/share/doc/libpam0g/Debian-PAM-MiniPolicy.gz
+always [madvise] never
+uid=1000(davidt) gid=1001(davidt) groups=1001(davidt),24(cdrom),27(sudo),29(audio),30(dip),44(video),46(plugdev),100(users),999(lpadmin),994(input),990(render),989(netdev),985(bluetooth),1000(scanner)
+/boot:
+total 236260
+drwxr-xr-x 1 root root       168 Jan  1 20:55 .
+drwxr-xr-x 1 root root       166 Jan  1 20:22 ..
+-rw-r--r-- 2 root root    300344 Dec 23 14:00 config-7.3.11+deb14-amd64
+drwxr-xr-x 1 root root       134 Jan  1 20:55 grub
+-rw------- 1 root root 226809067 Jan  1 20:55 initrd.img-7.3.11+deb14-amd64
+-rw-r--r-- 2 root root  14813120 Dec 23 14:00 vmlinuz-7.3.11+deb14-amd64
+21:01:16 openvpn.service disabled inactive
+avahi-daemon.service disabled inactive
+avahi-daemon.socket disabled inactive
+bluetooth.service enabled inactive
+---
+21:01:16 OK    instalado: OpenVPN e Avahi desligados 
+21:01:16 OK    instalado: Bluetooth ligado 
+21:01:16 OK    instalado: processos dispensáveis desligados 
+21:01:16 OK    instalado: sem KWalletManager 
+21:01:16 [QtQuickRendererSettings]
+SceneGraphBackend=software
+XDG_CONFIG_DIRS=/home/davidt/.config/kdedefaults:/run/user/1000/tugadc-leve:/usr/share/tugadc/xdg:/etc/xdg
+170.444
+               total        used        free      shared  buff/cache   available
+Mem:            7942         802        6134          70        1309        7140
+Swap:           3971           0        3971
+launchers=applications:firefox-esr.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.discover.desktop,applications:org.kde.konsole.desktop,applications:systemsettings.desktop
+21:01:16 OK    instalado: modo leve na máquina virtual 
+21:01:16 OK    instalado: ordem das apps no painel 
+21:01:16 TUGADC Apps/	org.tugadc.KernelInstaller.desktop	
+TUGADC Apps/	tugadc-pontos.desktop
+21:01:25 OK    instalado: app de kernels em TUGADC Apps 
+21:01:25 OK    instalado: sem Welcome Live nem instalador 
+21:01:25 OK    instalado: pacote da Welcome Live retirado 
+21:03:57 total        used        free      shared  buff/cache   available
+Mem:            7942         813        6117          76        1319        7129
+Swap:           3971           0        3971
+  PSS COMMAND
+194919 /usr/bin/plasmashell --no-respawn
+148900 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayland-disp
+52052 /usr/lib/xorg/Xorg -nolisten tcp -background none -seat seat0 vt2 -auth /run/sddm/xauth_aopsvG -noreset 
+29177 /usr/bin/Xwayland :1 -auth /run/user/1000/xauth_QCHsAv -listenfd 8 -listenfd 9 -displayfd 85 -wm 88 -roo
+24190 /usr/bin/kded6
+16087 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil
+14163 /usr/bin/ksecretd --pam-login 13 14
+14072 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde
+13000 /usr/bin/ksmserver
+12820 /usr/bin/kaccess
+12317 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1
+10340 /usr/lib/systemd/systemd-journald
+10041 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd
+ 9154 /usr/bin/wireplumber
+ 9037 /usr/bin/startplasma-wayland
+CUPS=inactive
+��� cups.service - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.service; disabled; preset: disabled)
+     Active: inactive (dead)
+TriggeredBy: ��� cups.socket
+             ��� cups.path
+       Docs: man:cupsd(8)
+
+��� cups.socket - CUPS Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/cups.socket; enabled; preset: enabled)
+     Active: active (listening) since Fri 2027-01-01 21:00:35 WET; 3min 21s ago
+ Invocation: 001a266265ba449488084c9eec9cf876
+   Triggers: ��� cups.service
+     Listen: /run/cups/cups.sock (Stream)
+
+Jan 01 21:00:35 tugadc-pc systemd[1]: Listening on cups.socket - CUPS Scheduler.
+error: list of process IDs must follow -p
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+21:03:57 OK    impressão só a pedido 
+21:03:57 OK    avisador do Discover desligado 
+21:04:03 avisos: NEXT                          LEFT LAST PASSED UNIT                           ACTIVATES
+Fri 2027-01-01 21:04:47 WET    45s -         - tugadc-avisos.timer            tugadc-avisos.service
+Mon 2027-01-04 00:00:00 WET 2 days -         - drkonqi-coredump-cleanup.timer drkonqi-coredump-cleanup.service
+
+2 timers listed.
+Pass --all to see loaded but inactive timers, too.
+saida 0
+21:04:09 Unpacking sl (5.02-1+b1) ...
+Setting up sl (5.02-1+b1) ...
+Processing triggers for man-db (2.13.3-1) ...
+/usr/games/sl
+2027-01-01_21-04-09	01/01/2027 21:04 - Antes de instalar ou atualizar
+2027-01-01_20-55-11	01/01/2027 20:55 - Instala����o inicial
+21:04:09 OK    ponto criado antes de instalar 
+Exception ignored while finalizing file <_io.TextIOWrapper mode='rw' encoding='UTF-8'>:
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socket.py", line 743, in write
+    return self._sock.send(b)
+BrokenPipeError: [Errno 32] Broken pipe
+21:05:04 arranque pelo ponto: 2027-01-01_21-04-09
+ls: cannot access '/usr/games/sl': No such file or directory
+/dev/vda1[/@pontos/2027-01-01_21-04-09]
+21:05:04 OK    arranca a partir de um ponto 
+21:05:52 Sistema restaurado para 2027-01-01_21-04-09. Reinicia o computador.
+2027-01-01_21-05-52	01/01/2027 21:05 - Antes de restaurar
+2027-01-01_21-04-09	01/01/2027 21:04 - Antes de instalar ou atualizar
+2027-01-01_20-55-11	01/01/2027 20:55 - Instala����o inicial
+21:06:13 OK    kernel no menu 
+21:06:13 OK    tema no menu 
+21:06:31 OK    40-restaurado: arranca 
+21:06:31 OK    40-restaurado: ecrã de entrada 
+21:06:31 OK    40-restaurado: NumLock no ecrã de entrada 1
+21:06:42 OK    40-restaurado: ambiente aberto 
+21:07:08 OK    40-restaurado: painéis visíveis 
+Exception ignored while finalizing file <_io.TextIOWrapper mode='rw' encoding='UTF-8'>:
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socket.py", line 743, in write
+    return self._sock.send(b)
+BrokenPipeError: [Errno 32] Broken pipe
+21:07:09 /@
+ls: cannot access '/usr/games/sl': No such file or directory
+2027-01-01_21-05-52	01/01/2027 21:05 - Antes de restaurar
+2027-01-01_21-04-09	01/01/2027 21:04 - Antes de instalar ou atualizar
+2027-01-01_20-55-11	01/01/2027 20:55 - Instala����o inicial
+21:07:09 OK    sistema recuperado 
+21:07:57 by-path  card0	card1  renderD128
+virtio-pci
+saida=0
+21:07:57 OK    modo leve com placa virtio 
+21:08:14 sda rot=1 none mq-deadline [bfq]
+sdb rot=0 none [mq-deadline] bfq
+nvme0n1 rot=0 [none] mq-deadline bfq
+21:08:14 OK    disco mecânico com bfq 
+21:08:14 OK    SSD com mq-deadline 
+21:08:14 OK    NVMe com none 
+Exception ignored while finalizing file <_io.TextIOWrapper mode='rw' encoding='UTF-8'>:
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socket.py", line 743, in write
+    return self._sock.send(b)
+BrokenPipeError: [Errno 32] Broken pipe
+21:08:14 FALHAS: nenhuma

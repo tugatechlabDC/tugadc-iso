@@ -1,0 +1,17 @@
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;start=49bf6c76668b420dbc3695aface6f6fe;user=root;hostname=tugadc-pc;machineid=f41df41552174aa0aa35ba2a880520d5;bootid=d6e24a4d45b24ee58683207ab23e05d8;pid=379;pidfdid=8298;comm=(bash);servicename=debug-shell.service;invocationid=fc2acabdc2e84d3fa34e0fe49e3448af;type=service\[?2004hroot@tugadc-pc:/# id; echo FIM""1798837663203
+[?2004luid=0(root) gid=0(root) groups=0(root)
+FIM1798837663203
+[?2004hroot@tugadc-pc:/# stty -echo cols 200; export PS1= TERM=dumb PAGER=cat; echo FIM"""1798837663210
+[?2004lFIM1798837663210
+SIM
+FIM1798837664222
+1
+FIM1798837664234
+FIM1798837673187
+SIM
+FIM1798837676198
+7.3.11+deb14-rt-amd64
+EFI variables are not supported on this system
+7.3.11+deb14-amd64  7.3.11+deb14-rt-amd64
+FIM1798837702330
+FIM1798837702352
