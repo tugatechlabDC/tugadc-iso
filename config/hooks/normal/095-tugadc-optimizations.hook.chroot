@@ -36,7 +36,7 @@ if grep -l '^Exec=.*calamares' /usr/share/applications/*.desktop; then falha "ha
 
 echo "TUGADC: categoria TUGADC Apps"
 /usr/lib/tugadc/menu-apps
-for a in org.tugadc.WelcomeLive tugadc-instalador tugadc-kernel-installer; do
+for a in org.tugadc.WelcomeLive tugadc-instalador org.tugadc.KernelInstaller; do
     [ -e "/usr/share/applications/$a.desktop" ] || falha "falta a app $a"
     grep -q "<Filename>$a.desktop<" /etc/xdg/menus/applications-merged/tugadc-apps.menu || falha "$a nao esta na categoria"
 done

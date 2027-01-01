@@ -301,7 +301,7 @@ def ao_vivo():
     verifica('live: a Welcome Live abre sozinha', m.espera('pgrep -f tugadc_welcome\\|tugadc-welcome-live >/dev/null', 60)); time.sleep(20); m.foto('live-1-boas-vindas')
     diz(m.cmd('pgrep -af welcome; systemd-analyze; free -m; ps -eo pss,args --sort=-pss | head -12 | cut -c1-110'))
     dono = m.cmd('id -un 1000'); r = comuns(m, 'live', dono)
-    for a in ('org.tugadc.WelcomeLive', 'tugadc-instalador', 'tugadc-kernel-installer'): verifica('live: ' + a + ' em TUGADC Apps', re.search(r'TUGADC Apps/\s*' + re.escape(a), r))
+    for a in ('org.tugadc.WelcomeLive', 'tugadc-instalador', 'org.tugadc.KernelInstaller'): verifica('live: ' + a + ' em TUGADC Apps', re.search(r'TUGADC Apps/\s*' + re.escape(a), r))
     verifica('live: cada app só numa categoria', len([l for l in r.splitlines() if 'WelcomeLive' in l]) == 1); verifica('live: sem pontos de restauro', 'tugadc-pontos' not in r)
     m.tecla('esc'); m.cmd('pkill -f welcome'); time.sleep(120); diz('live sem a janela de boas-vindas:', m.cmd('free -m')); m.foto('live-2'); m.fim()
 
@@ -350,7 +350,7 @@ def main():
     verifica('nome do sistema', 'TUGADC' in r); verifica('sem serviços a falhar', '.service' not in r.split('dpkg')[0].split('\nii')[0]); verifica('instalador retirado', 'calamares' not in r and 'live-boot' not in r)
     diz(m.cmd('cat /var/log/tugadc-instalacao.log | tail -60'))
     diz(m.cmd('journalctl -b -p err --no-pager | tail -25; cat /sys/kernel/mm/transparent_hugepage/enabled; id davidt; ls -la /boot /boot/efi/EFI 2>/dev/null'))
-    r = comuns(m, 'instalado', 'davidt'); verifica('instalado: app de kernels em TUGADC Apps', re.search(r'TUGADC Apps/\s*tugadc-kernel-installer', r)); verifica('instalado: sem Welcome Live nem instalador', 'WelcomeLive' not in r and 'tugadc-instalador' not in r)
+    r = comuns(m, 'instalado', 'davidt'); verifica('instalado: app de kernels em TUGADC Apps', re.search(r'TUGADC Apps/\s*org.tugadc.KernelInstaller', r)); verifica('instalado: sem Welcome Live nem instalador', 'WelcomeLive' not in r and 'tugadc-instalador' not in r)
     verifica('instalado: pacote da Welcome Live retirado', 'vazio' in m.cmd('dpkg -l tugadc-welcome-live 2>/dev/null | grep -q ^ii || echo va""zio; ls /etc/xdg/autostart /usr/share/applications | grep -i welcome'))
     m.clica(90, 787, 3); m.foto('instalado-menu-tugadc'); m.tecla('esc'); time.sleep(1); m.tecla('esc')
     if cenario != 'bios': extras(m)
