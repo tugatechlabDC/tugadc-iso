@@ -3,7 +3,7 @@
 Distribuição Linux portuguesa, baseada em Debian testing com KDE Plasma.
 Criada por David Caixinha. Este repositório constrói a ISO.
 
-**Estado: 0.4, em teste.** Arranca a partir de uma pen para experimentar e já se instala no disco.
+**Estado: 0.5, em teste.** Arranca a partir de uma pen para experimentar e já se instala no disco.
 
 ## Construir a ISO no GitHub
 
@@ -64,7 +64,7 @@ A TUGADC inclui trabalho de outros autores, com pequenas adaptações:
 - [Mike Desktop](https://github.com/MikeDevQH/plasma6-widget-desktop), de MikeDevQH (GPL-3)
 - [ChatAI](https://github.com/DenysMb/ChatAI-Plasmoid), de Denys Madureira e Bruno Gonçalves (GPL-2 ou posterior)
 
-A ISO inclui também a extensão [uBlock Origin](https://github.com/gorhill/uBlock), de Raymond Hill (GPL-3), sem alterações.
+A ISO inclui também a extensão [uBlock Origin](https://github.com/gorhill/uBlock), de Raymond Hill (GPL-3), e a [Auto Tab Discard](https://github.com/rNeomy/auto-tab-discard), de tlintspr (MPL-2.0), ambas sem alterações.
 
 As alterações estão indicadas em `pacotes/*/usr/share/doc/*/copyright`.
 

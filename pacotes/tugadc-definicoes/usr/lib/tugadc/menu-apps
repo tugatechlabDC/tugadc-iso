@@ -1,0 +1,36 @@
+#!/bin/sh
+# Preenche a categoria "TUGADC Apps" do menu. Corre sozinho sempre que se instala ou retira
+# uma app (gatilho do dpkg). Entra qualquer app com "tugadc" no nome do ficheiro .desktop
+# ou com a categoria X-TUGADC; deixa de aparecer repetida nas outras categorias.
+set -e
+destino=${1:-/etc/xdg/menus/applications-merged/tugadc-apps.menu}
+mkdir -p "$(dirname "$destino")"
+apps=$(
+    cd /usr/share/applications
+    for f in *.desktop; do
+        [ -f "$f" ] || continue
+        case "$f" in
+            *[Tt][Uu][Gg][Aa][Dd][Cc]*) ;;
+            *) grep -q '^Categories=.*X-TUGADC' "$f" || continue ;;
+        esac
+        # nomes estranhos nao entram no ficheiro
+        case "$f" in *[!A-Za-z0-9._-]*) continue ;; esac
+        printf '<Filename>%s</Filename>' "$f"
+    done
+)
+{
+    echo '<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">'
+    echo '<!-- Gerado por /usr/lib/tugadc/menu-apps: as alteracoes feitas aqui perdem-se -->'
+    echo '<Menu><Name>Applications</Name>'
+    if [ -n "$apps" ]; then
+        echo "<Menu><Name>TUGADC</Name><Directory>tugadc-apps.directory</Directory><Include><Or>$apps</Or></Include></Menu>"
+        for m in System Utilities Settingsmenu Internet Multimedia Graphics Office Development; do
+            echo "<Menu><Name>$m</Name><Exclude><Or>$apps</Or></Exclude></Menu>"
+        done
+    fi
+    echo '</Menu>'
+} > "$destino.novo"
+chmod 644 "$destino.novo"
+mv -f "$destino.novo" "$destino"
+# avisa o ambiente aberto de que o menu mudou
+touch /usr/share/applications

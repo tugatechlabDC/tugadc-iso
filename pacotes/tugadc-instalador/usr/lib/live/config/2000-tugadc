@@ -10,3 +10,5 @@ done > "$x/powerdevilrc"
 # na pen, tudo o que se descarrega fica na RAM: sem procurar atualizacoes
 printf 'APT::Periodic::Enable "0";\n' > /etc/apt/apt.conf.d/99pen
 mkdir -p /var/lib/live/config; touch /var/lib/live/config/tugadc
+# os pontos de restauro so existem depois de instalar
+if [ -e /usr/share/applications/tugadc-pontos.desktop ]; then echo 'NoDisplay=true' >> /usr/share/applications/tugadc-pontos.desktop; fi

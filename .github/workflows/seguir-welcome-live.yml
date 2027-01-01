@@ -1,0 +1,29 @@
+name: Seguir a Welcome Live
+
+# Uma vez por dia vê se a TUGADC Welcome Live tem uma release mais recente do que a última ISO.
+# Se tiver, manda construir uma ISO nova, que a vai buscar sozinha.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          nova=$(gh api repos/tugatechlabDC/tugadc-welcome-live/releases/latest -q .published_at)
+          iso=$(gh api "repos/$GH_REPO/actions/workflows/construir-iso.yml/runs?per_page=1" -q '.workflow_runs[0].created_at // "0"')
+          echo "Última release: $nova; última construção da ISO: $iso"
+          if [[ "$nova" > "$iso" ]]; then
+            gh workflow run construir-iso.yml
+            echo "::notice::Há uma release nova da Welcome Live: a construir a ISO."
+          fi

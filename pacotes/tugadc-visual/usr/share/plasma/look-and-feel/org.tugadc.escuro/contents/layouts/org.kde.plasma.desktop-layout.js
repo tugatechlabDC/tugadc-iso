@@ -38,10 +38,9 @@ por(e, "com.mike.desktop", "Pills", {pillsDotSize: 4, pillsLineLength: 8, pillsG
 var c = painel("center");
 por(c, "org.kde.plasma.icontasks", "General", {launchers: [
     "applications:firefox-esr.desktop",
-    "applications:org.kde.discover.desktop",
     "applications:org.kde.dolphin.desktop",
+    "applications:org.kde.discover.desktop",
     "applications:org.kde.konsole.desktop",
-    "applications:org.kde.kate.desktop",
     "applications:systemsettings.desktop"
 ], iconSpacing: 1});
 

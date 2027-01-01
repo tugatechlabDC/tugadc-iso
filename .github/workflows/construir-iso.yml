@@ -30,8 +30,10 @@ jobs:
           df -h /
 
       - name: Construir
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          docker run --rm --privileged -v "$PWD":/obra -w /obra debian:testing \
+          docker run --rm --privileged -e GH_TOKEN -v "$PWD":/obra -w /obra debian:testing \
             bash scripts/construir.sh
           sudo chown -R "$(id -u):$(id -g)" saida
 

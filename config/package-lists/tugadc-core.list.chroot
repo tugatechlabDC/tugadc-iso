@@ -3,7 +3,10 @@
 
 # app de kernels da TUGADC. Vem do repositorio APT proprio: ver repositorio/LEIA-ME.md
 tugadc-kernel-installer
-# o que a app recomenda (a ISO nao instala os "recomendados" sozinha)
+# janela de boas-vindas da sessao live. Vem da ultima release no GitHub: ver scripts/construir.sh
+# o instalador retira-a do sistema instalado
+tugadc-welcome-live
+# o que a app de kernels recomenda (a ISO nao instala os "recomendados" sozinha)
 openssl
 patch
 qt6-svg-plugins

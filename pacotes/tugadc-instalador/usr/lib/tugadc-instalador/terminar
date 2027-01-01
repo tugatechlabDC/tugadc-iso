@@ -20,7 +20,9 @@ if [ -d /sys/firmware/efi ] && [ -e /boot/efi/EFI/tugadc/grub.cfg ] && [ ! -e /b
 fi
 
 # o instalador ja nao faz falta
-apt-get -y purge tugadc-instalador calamares 2>&1 | tail -n 2
+for p in tugadc-instalador calamares tugadc-welcome-live; do
+    if dpkg-query -W "$p" >/dev/null 2>&1; then apt-get -y purge "$p" 2>&1 | tail -n 2; fi
+done
 apt-get -y autoremove --purge 2>&1 | tail -n 2
 rm -rf /usr/share/tugadc/instalador
 

@@ -6,4 +6,7 @@ if [ "$1" = remove ] || [ "$1" = abort-install ]; then
     fi
     dpkg-divert --package tugadc-definicoes --no-rename --quiet --remove /usr/lib/os-release
 fi
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    rm -f /etc/xdg/menus/applications-merged/tugadc-apps.menu
+fi
 exit 0

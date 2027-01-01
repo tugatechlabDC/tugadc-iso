@@ -32,7 +32,7 @@ echo "::group::Verificar pacotes"
 scripts/verificar-pacotes.sh
 echo "::endgroup::"
 
-echo "::group::App de kernels e uBlock Origin"
+echo "::group::App de kernels, Welcome Live e extensões do Firefox"
 # A app de kernels vem do repositório APT próprio; o apt confirma a assinatura.
 # O .deb já traz a ligação ao repositório e a chave, por isso não se usa config/archives:
 # a mesma ligação em dois ficheiros faz o apt parar com "Conflicting values set for option Signed-By".
@@ -47,17 +47,35 @@ apt-get update
 rm /etc/apt/sources.list.d/tugadc-kernel-installer.sources
 apt-get update -qq
 
-# uBlock Origin: a extensão oficial, assinada pela Mozilla. Em cada perfil novo o Firefox
-# instala-a a partir daqui, sem internet; depois atualiza-se sozinha. O pacote do Debian
-# saiu do testing em dezembro de 2026, com uma falha de segurança por corrigir.
-UBO=uBlock0@raymondhill.net
-curl -fsSL --retry 5 https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/ -o /tmp/ubo.json
-[ "$(jq -r .guid /tmp/ubo.json)" = "$UBO" ]
-curl -fsSL --retry 5 "$(jq -r .current_version.file.url /tmp/ubo.json)" -o /tmp/ubo.xpi
-echo "$(jq -r .current_version.file.hash /tmp/ubo.json | sed 's/^sha256://')  /tmp/ubo.xpi" | sha256sum -c
-unzip -l /tmp/ubo.xpi | grep -q 'META-INF/mozilla.rsa'
-echo "uBlock Origin $(jq -r .current_version.version /tmp/ubo.json)"
-install -D -m 644 /tmp/ubo.xpi "construcao/config/includes.chroot/usr/lib/firefox-esr/distribution/extensions/$UBO.xpi"
+# TUGADC Welcome Live: vai sempre buscar a última release do repositório.
+# Para a atualizar na ISO basta publicar uma release nova com o .deb.
+WL=tugatechlabDC/tugadc-welcome-live
+curl -fsSL --retry 5 --retry-delay 10 ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} \
+    "https://api.github.com/repos/$WL/releases/latest" -o /tmp/wl.json
+jq -r '[.assets[] | select(.name | test("^tugadc-welcome-live_.*\\.deb$"))][0] | .browser_download_url, (.digest // "")' /tmp/wl.json > /tmp/wl.txt
+{ read -r WL_URL; read -r WL_SOMA || true; } < /tmp/wl.txt
+if [ "$WL_URL" = null ]; then echo "::error::A última release de $WL não tem o ficheiro .deb."; exit 1; fi
+curl -fsSL --retry 5 "$WL_URL" -o /tmp/wl.deb
+[ -z "$WL_SOMA" ] || echo "${WL_SOMA#sha256:}  /tmp/wl.deb" | sha256sum -c
+[ "$(dpkg-deb -f /tmp/wl.deb Package)" = tugadc-welcome-live ]
+WL_VERSAO=$(dpkg-deb -f /tmp/wl.deb Version)
+cp /tmp/wl.deb "construcao/config/packages.chroot/tugadc-welcome-live_${WL_VERSAO}_all.deb"
+echo "TUGADC Welcome Live $WL_VERSAO"
+
+# Extensões do Firefox: as oficiais, assinadas pela Mozilla. Em cada perfil novo o Firefox
+# instala-as a partir daqui, sem internet; depois atualizam-se sozinhas.
+extensao() { # nome na loja, identificador
+    curl -fsSL --retry 5 "https://addons.mozilla.org/api/v5/addons/addon/$1/" -o /tmp/ext.json
+    [ "$(jq -r .guid /tmp/ext.json)" = "$2" ]
+    curl -fsSL --retry 5 "$(jq -r .current_version.file.url /tmp/ext.json)" -o /tmp/ext.xpi
+    echo "$(jq -r .current_version.file.hash /tmp/ext.json | sed 's/^sha256://')  /tmp/ext.xpi" | sha256sum -c
+    unzip -l /tmp/ext.xpi | grep -q 'META-INF/mozilla.rsa'
+    echo "$1 $(jq -r .current_version.version /tmp/ext.json)"
+    install -D -m 644 /tmp/ext.xpi "construcao/config/includes.chroot/usr/lib/firefox-esr/distribution/extensions/$2.xpi"
+}
+# o uBlock do Debian saiu do testing em dezembro de 2026, com uma falha de segurança por corrigir
+extensao ublock-origin uBlock0@raymondhill.net
+extensao auto-tab-discard '{c2c003ee-bd69-42a2-b0e9-6f34222cb046}'
 echo "::endgroup::"
 
 echo "::group::Pacotes TUGADC"

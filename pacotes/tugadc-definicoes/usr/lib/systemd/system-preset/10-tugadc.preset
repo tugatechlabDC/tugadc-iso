@@ -2,3 +2,8 @@
 # A impressao fica a pedido: o cups.socket liga-a quando um programa quer imprimir.
 disable cups.service
 disable cups-browsed.service
+# Desligados por defeito; voltam a ligar-se com "systemctl enable --now NOME".
+# As VPN criadas nas definicoes de rede nao precisam do openvpn.service.
+disable openvpn.service
+disable avahi-daemon.service
+disable avahi-daemon.socket

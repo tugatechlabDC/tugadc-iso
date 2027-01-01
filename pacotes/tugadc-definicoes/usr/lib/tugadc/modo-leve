@@ -1,0 +1,24 @@
+#!/usr/bin/perl
+# Diz se o painel deve ser desenhado pelo processador, sem passar pelo OpenGL.
+# Saida 0 = sim: maquina virtual sem aceleracao 3D, onde poupa cerca de 200 MB.
+# Num computador a serio responde sempre que nao.
+use strict; use warnings; use Fcntl;
+exit 1 if system('systemd-detect-virt', '--vm', '--quiet') != 0;
+for my $no (glob '/sys/class/drm/renderD*') {
+    my $driver = readlink("$no/device/driver") // '';
+    $driver =~ s{.*/}{};
+    my ($pedido, $arg, $valor) = (0, '', "\0" x 8);
+    if ($driver eq 'virtio_gpu' || $driver eq 'virtio-pci') {
+        ($pedido, $arg) = (0xC0106443, pack('Q P', 1, $valor));      # VIRTGPU_GETPARAM: 3D
+    } elsif ($driver eq 'vmwgfx') {
+        ($pedido, $arg) = (0xC0106440, pack('Q L L', 0, 2, 0));      # VMW_GET_PARAM: 3D
+    } else {
+        exit 1;                                                      # placa grafica verdadeira
+    }
+    (my $f = $no) =~ s{.*/}{/dev/dri/};
+    sysopen(my $h, $f, O_RDWR) or exit 1;
+    ioctl($h, $pedido, $arg) or exit 1;
+    my $tem = $driver eq 'vmwgfx' ? unpack('Q', $arg) : unpack('L', $valor);
+    exit 1 if $tem;
+}
+exit 0;

@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+# tambem corre quando outra app e instalada ou retirada (gatilho em DEBIAN/triggers)
+case "$1" in configure|triggered) /usr/lib/tugadc/menu-apps ;; esac
+exit 0

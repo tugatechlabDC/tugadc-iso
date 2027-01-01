@@ -28,7 +28,6 @@ kio-extras
 ?kde-cli-tools
 ?plasma-integration
 ?libpam-kwallet5
-?kwalletmanager
 print-manager
 ?kdegraphics-thumbnailers
 ?ffmpegthumbs

@@ -1,0 +1,2 @@
+# Efeitos de som do PipeWire: sem nenhum configurado, este processo nao faz nada
+disable filter-chain.service

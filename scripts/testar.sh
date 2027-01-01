@@ -60,6 +60,7 @@ for modo in bios uefi; do
     done
     # com o ambiente aberto: menu, e depois a memoria usada num terminal
     if kill -0 "$P" 2>/dev/null; then
+        teclas "$tmp/mon" alt-f4; sleep 2  # fecha a janela de boas-vindas
         teclas "$tmp/mon" meta_l; sleep 6
         foto "$tmp/mon" "$tmp/a.ppm" || true
         teclas "$tmp/mon" esc; sleep 2

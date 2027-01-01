@@ -269,8 +269,41 @@ def extras(m):
     m.cmd(f'{U} firefox-esr about:addons >/dev/null 2>&1', 15); time.sleep(8); m.foto('53-firefox-extensoes')
     r = m.cmd('find /home/davidt -name extensions.json | head; python3 -c "import json,glob; [print(a[\'id\'],a[\'version\'],a[\'active\'],a[\'location\']) for f in glob.glob(\'/home/davidt/**/extensions.json\',recursive=True,include_hidden=True) for a in json.load(open(f))[\'addons\'] if a[\'type\']==\'extension\']"'); diz(r)
     diz('desempenho:', m.cmd('cat /etc/firefox-esr/tugadc.js | tail -3; grep -h defaultPerformance /home/davidt/.mozilla/firefox*/*/prefs.js /home/davidt/.config/mozilla/firefox/*/prefs.js'))
-    verifica('uBlock Origin ativo no Firefox', re.search(r'uBlock0@raymondhill.net \S+ True', r)); m.cmd('pkill firefox', 5); time.sleep(3)
+    verifica('uBlock Origin ativo no Firefox', re.search(r'uBlock0@raymondhill.net \S+ True', r)); verifica('Auto Tab Discard ativa no Firefox', re.search(re.escape(ATD) + r' \S+ True', r)); m.cmd('pkill firefox', 5); time.sleep(3)
     m.cmd(f'({U} systemsettings kcm_wallpaper &) >/dev/null 2>&1', 5); time.sleep(10); m.foto('54-wallpapers'); m.cmd('pkill systemsettings'); time.sleep(2)
+
+ATD = '{c2c003ee-bd69-42a2-b0e9-6f34222cb046}'
+
+def comuns(m, nome, utilizador):
+    """o que entrou na 0.5 e tem de estar igual na pen e no sistema instalado"""
+    u = U.replace('davidt', utilizador)
+    r = m.cmd('for s in openvpn.service avahi-daemon.service avahi-daemon.socket bluetooth.service; do echo $s $(systemctl is-enabled $s) $(systemctl is-active $s); done; ps -eo args | grep -E "xembedsniproxy|drkonqi|xfs_healer|filter-chain|obexd|mpris-proxy|avahi|openvpn" | grep -v grep; echo ---; dpkg -l kwalletmanager 2>/dev/null | grep ^ii; systemctl --failed --no-legend --plain'); diz(r)
+    verifica(nome + ': OpenVPN e Avahi desligados', r.count('disabled inactive') == 3); verifica(nome + ': Bluetooth ligado', 'bluetooth.service enabled' in r)
+    verifica(nome + ': processos dispensáveis desligados', not re.search(r'xembedsniproxy|drkonqi|xfs_healer|filter-chain|obexd|mpris-proxy|avahi-daemon:|/openvpn', r.split('bluetooth.service')[1].split('---')[0]))
+    verifica(nome + ': sem KWalletManager', 'kwalletmanager' not in r.split('---')[1])
+    r = m.cmd('cat /run/user/1000/tugadc-leve/plasmashellrc; tr "\\0" "\\n" < /proc/$(pgrep -x plasmashell)/environ | grep -E "XDG_CONFIG_DIRS|QT_QUICK"; awk "/^Pss:/{print \\$2/1024}" /proc/$(pgrep -x plasmashell)/smaps_rollup; free -m; grep -E "^launchers" /home/' + utilizador + '/.config/plasma-org.kde.plasma.desktop-appletsrc'); diz(r)
+    verifica(nome + ': modo leve na máquina virtual', 'SceneGraphBackend=software' in r)
+    verifica(nome + ': ordem das apps no painel', re.search(r'launchers=applications:firefox-esr.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.discover.desktop,applications:org.kde.konsole.desktop,applications:systemsettings.desktop\s*$', r, re.M))
+    r = m.cmd(f'{u} XDG_MENU_PREFIX=plasma- kbuildsycoca6 --menutest 2>/dev/null | grep -iE "tugadc|pontos"', 60); diz(r)
+    m.tecla('meta_l'); time.sleep(4); m.foto(nome + '-menu'); return r
+
+def ao_vivo():
+    """arranca a pen e confirma a sessão live"""
+    corre('mount', '-o', 'loop,ro', iso, '/mnt')
+    linha = next(l for l in open('/mnt/boot/grub/grub.cfg') if re.match(r'\s*linux\s', l) and 'boot=live' in l and 'tugadc.instalar' not in l).split()
+    diz('linha de arranque:', ' '.join(linha))
+    for o, d in ((linha[1], 'k'), (glob.glob('/mnt/live/initrd*')[0].replace('/mnt', ''), 'i')): shutil.copy('/mnt' + o, f'{T}/{d}')
+    corre('umount', '/mnt')
+    opcoes = ' '.join(x for x in linha[2:] if '$' not in x) + ' locales=pt_PT.UTF-8 keyboard-layouts=pt timezone=Europe/Lisbon systemd.debug_shell=ttyS0'
+    m = Maquina(True, True, ['-kernel', T + '/k', '-initrd', T + '/i', '-append', opcoes])
+    if not m.consola(200): verifica('live: arranca', False); m.foto('live-erro'); m.fim(); return
+    verifica('live: ambiente aberto', m.espera('pgrep -x plasmashell >/dev/null', 120))
+    verifica('live: a Welcome Live abre sozinha', m.espera('pgrep -f tugadc_welcome\\|tugadc-welcome-live >/dev/null', 60)); time.sleep(20); m.foto('live-1-boas-vindas')
+    diz(m.cmd('pgrep -af welcome; systemd-analyze; free -m; ps -eo pss,args --sort=-pss | head -12 | cut -c1-110'))
+    dono = m.cmd('id -un 1000'); r = comuns(m, 'live', dono)
+    for a in ('org.tugadc.WelcomeLive', 'tugadc-instalador', 'tugadc-kernel-installer'): verifica('live: ' + a + ' em TUGADC Apps', re.search(r'TUGADC Apps/\s*' + re.escape(a), r))
+    verifica('live: cada app só numa categoria', len([l for l in r.splitlines() if 'WelcomeLive' in l]) == 1); verifica('live: sem pontos de restauro', 'tugadc-pontos' not in r)
+    m.tecla('esc'); m.cmd('pkill -f welcome'); time.sleep(120); diz('live sem a janela de boas-vindas:', m.cmd('free -m')); m.foto('live-2'); m.fim()
 
 def outro_kernel(m):
     """instala o kernel de tempo real com a app da TUGADC, escolhe-o e arranca com ele"""
@@ -287,6 +320,9 @@ def outro_kernel(m):
 
 def discos():
     """cada tipo de disco recebe o escalonador certo"""
+    # um computador virtual com placa virtio sem 3D: também tem de usar o modo leve
+    m = Maquina(False, True, ['-device', 'virtio-gpu-pci'])
+    r = m.cmd('sleep 15; ls /dev/dri; for c in /sys/class/drm/renderD*; do basename $(readlink $c/device/driver); done; /usr/lib/tugadc/modo-leve; echo saida=$?', 60) if m.consola(120) else ''; diz(r); m.fim(); verifica('modo leve com placa virtio', 'saida=0' in r)
     for n in ('hdd', 'ssd', 'nvme'): corre('truncate', '-s', '64M', f'{T}/{n}.img')
     m = Maquina(False, True, ['-device', 'ich9-ahci,id=ah', '-drive', f'if=none,id=h,format=raw,file={T}/hdd.img', '-device', 'ide-hd,drive=h,bus=ah.0,rotation_rate=7200',
         '-drive', f'if=none,id=s,format=raw,file={T}/ssd.img', '-device', 'ide-hd,drive=s,bus=ah.1,rotation_rate=1', '-drive', f'if=none,id=n,format=raw,file={T}/nvme.img', '-device', 'nvme,drive=n,serial=teste'])
@@ -294,7 +330,11 @@ def discos():
     verifica('disco mecânico com bfq', re.search(r'sd\w rot=1 .*\[bfq\]', r)); verifica('SSD com mq-deadline', re.search(r'sd\w rot=0 .*\[mq-deadline\]', r)); verifica('NVMe com none', re.search(r'nvme\S+ .*\[none\]', r))
 
 def main():
-    prepara(); instala()
+    prepara()
+    if cenario == 'bios':
+        try: ao_vivo()
+        except Exception as e: verifica('sessão live', False, repr(e) + str(getattr(e, 'output', '')))
+    instala()
     try: abre_consola_de_testes()
     except Exception as e: verifica('sistema instalado no disco', False, str(e) + str(getattr(e, 'output', ''))); return
     n = int(os.environ.get('REINICIOS') or 0)
@@ -310,6 +350,9 @@ def main():
     verifica('nome do sistema', 'TUGADC' in r); verifica('sem serviços a falhar', '.service' not in r.split('dpkg')[0].split('\nii')[0]); verifica('instalador retirado', 'calamares' not in r and 'live-boot' not in r)
     diz(m.cmd('cat /var/log/tugadc-instalacao.log | tail -60'))
     diz(m.cmd('journalctl -b -p err --no-pager | tail -25; cat /sys/kernel/mm/transparent_hugepage/enabled; id davidt; ls -la /boot /boot/efi/EFI 2>/dev/null'))
+    r = comuns(m, 'instalado', 'davidt'); verifica('instalado: app de kernels em TUGADC Apps', re.search(r'TUGADC Apps/\s*tugadc-kernel-installer', r)); verifica('instalado: sem Welcome Live nem instalador', 'WelcomeLive' not in r and 'tugadc-instalador' not in r)
+    verifica('instalado: pacote da Welcome Live retirado', 'vazio' in m.cmd('dpkg -l tugadc-welcome-live 2>/dev/null | grep -q ^ii || echo va""zio; ls /etc/xdg/autostart /usr/share/applications | grep -i welcome'))
+    m.clica(90, 787, 3); m.foto('instalado-menu-tugadc'); m.tecla('esc'); time.sleep(1); m.tecla('esc')
     if cenario != 'bios': extras(m)
     if cenario == 'bios':
         time.sleep(150)
