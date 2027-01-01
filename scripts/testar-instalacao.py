@@ -285,7 +285,7 @@ def comuns(m, nome, utilizador):
     verifica(nome + ': modo leve na máquina virtual', 'SceneGraphBackend=software' in r)
     verifica(nome + ': ordem das apps no painel', re.search(r'launchers=applications:firefox-esr.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.discover.desktop,applications:org.kde.konsole.desktop,applications:systemsettings.desktop\s*$', r, re.M))
     r = m.cmd(f'{u} XDG_MENU_PREFIX=plasma- kbuildsycoca6 --menutest 2>/dev/null | grep -iE "tugadc|pontos"', 60); diz(r)
-    m.tecla('meta_l'); time.sleep(4); m.foto(nome + '-menu'); return r
+    m.tecla('meta_l'); time.sleep(4); m.clica(100, 854, 3); m.foto(nome + '-menu'); return r
 
 def ao_vivo():
     """arranca a pen e confirma a sessão live"""
@@ -352,7 +352,7 @@ def main():
     diz(m.cmd('journalctl -b -p err --no-pager | tail -25; cat /sys/kernel/mm/transparent_hugepage/enabled; id davidt; ls -la /boot /boot/efi/EFI 2>/dev/null'))
     r = comuns(m, 'instalado', 'davidt'); verifica('instalado: app de kernels em TUGADC Apps', re.search(r'TUGADC Apps/\s*org.tugadc.KernelInstaller', r)); verifica('instalado: sem Welcome Live nem instalador', 'WelcomeLive' not in r and 'tugadc-instalador' not in r)
     verifica('instalado: pacote da Welcome Live retirado', 'vazio' in m.cmd('dpkg -l tugadc-welcome-live 2>/dev/null | grep -q ^ii || echo va""zio; ls /etc/xdg/autostart /usr/share/applications | grep -i welcome'))
-    m.clica(90, 787, 3); m.foto('instalado-menu-tugadc'); m.tecla('esc'); time.sleep(1); m.tecla('esc')
+    m.tecla('esc'); time.sleep(1); m.tecla('esc')
     if cenario != 'bios': extras(m)
     if cenario == 'bios':
         time.sleep(150)
