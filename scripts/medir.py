@@ -15,10 +15,10 @@ print(corre('find', m_, '-maxdepth', '2')); cfg = ''
 for f in sorted(glob.glob(m_ + '/boot/grub/**/*.cfg', recursive=True) + glob.glob(m_ + '/isolinux/*.cfg') + glob.glob(m_ + '/EFI/**/*.cfg', recursive=True)):
     t = open(f, errors='replace').read(); print('##', f); print(t[:1800]); cfg += t + '\n'
 L = [l.strip() for l in cfg.splitlines() if re.match(r'\s*linux(efi)?\s', l)]
-args = ' '.join(x for x in L[0].split()[2:] if '$' not in x) if L else 'boot=live components quiet splash'
+args = ' '.join(x for x in L[0].split()[2:] if '$' not in x and not x.startswith('/')) if L else 'boot=live components quiet splash'
 args = args.replace('---', '').strip()
 if nome == 'tugadc': args += ' locales=pt_PT.UTF-8 keyboard-layouts=pt'
-ker = sorted(glob.glob(m_ + '/live/vmlinuz*'))[0]; ini = sorted(glob.glob(m_ + '/live/initrd*'))[0]
+ker = sorted(glob.glob(m_ + '/live/vmlinuz*') + glob.glob(m_ + '/boot/vmlinuz*'))[0]; ini = sorted(glob.glob(m_ + '/live/initrd*') + glob.glob(m_ + '/boot/initrd*'))[0]
 diz('KERNEL', ker, 'ARGS', args)
 orig = sp.Popen
 def P(a, **kw):
