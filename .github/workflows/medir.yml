@@ -18,10 +18,10 @@ jobs:
         run: gh run download 52872519205 -n tugadc-iso -D /mnt/i -R "$GITHUB_REPOSITORY"
       - if: matrix.iso == 'soplos'
         run: |
-          curl -s 'https://sourceforge.net/projects/soplos-linux-tyson/rss?path=/' | grep -oE '<link>[^<]+' | head
-          curl -fL --retry 5 -A 'Wget/1.21' -o /mnt/i/soplos.iso -w '%{url_effective}\n' https://sourceforge.net/projects/soplos-linux-tyson/files/latest/download
+          curl -fL --retry 5 -sS -o /mnt/i/soplos.iso https://cdn.soplos.org/soplos-linux-tyson-2027.01.iso
+          echo '9194aa88fc0cfbf551333f6ce97b31e6902e9a3cff19623699d03c4ab429a001  /mnt/i/soplos.iso' | sha256sum -c
           ls -l /mnt/i; file /mnt/i/soplos.iso
-      - run: sudo python3 -u scripts/medir.py "$(ls /mnt/i/*.iso)" ${{ matrix.iso }} saida 2>&1 | tee registo.txt; mkdir -p saida; cp registo.txt saida/
+      - run: sudo python3 -u scripts/medir.py "$(ls /mnt/i/*.iso)" ${{ matrix.iso }} saida 2>&1 | tee registo.txt; sudo cp registo.txt saida/
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "medir-${{ matrix.iso }}", path: saida }

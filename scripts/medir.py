@@ -60,18 +60,58 @@ diz(m.cmd('U=$(ps -o user= -C plasmashell | head -1); echo U=$U; systemctl --use
 diz('### CONFIG'); diz(m.cmd('for f in /etc/sysctl.conf /etc/sysctl.d/* /usr/lib/sysctl.d/* /etc/default/zramswap /etc/systemd/*.conf.d/* /etc/systemd/journald.conf /etc/tmpfiles.d/* /etc/environment /etc/environment.d/* /etc/modprobe.d/* /etc/modules-load.d/* /etc/udev/rules.d/* /etc/NetworkManager/conf.d/* /etc/security/limits.d/*; do [ -f $f ] && echo "== $f" && grep -vE "^\\s*(#|;|$)" $f | head -40; done', 60))
 diz(m.cmd('U=$(ps -o user= -C plasmashell | head -1); cd /home/$U/.config; ls; for f in kwinrc kdeglobals plasmarc baloofilerc ksmserverrc kded5rc kded6rc krunnerrc kscreenlockerrc kwalletrc plasmashellrc powerdevilrc powermanagementprofilesrc plasma-org.kde.plasma.desktop-appletsrc; do [ -f $f ] && echo "== $f" && head -c 5000 $f; done; ls /etc/skel/.config /etc/skel; tr "\\0" "\\n" < /proc/$(pgrep -x plasmashell | head -1)/environ | grep -E "^(QT|QSG|KDE|PLASMA|KWIN|XDG_C|MESA|QML)"', 60))
 diz('### PACOTES'); open(f'{pasta}/{nome}-pacotes.txt', 'w').write(m.cmd("dpkg-query -W -f '${Package} ${Version} ${Installed-Size}\\n'", 90)); diz(m.cmd('dpkg-query -W | wc -l; swapon; zramctl; lsmod | wc -l; cat /proc/cmdline; systemd-analyze blame --no-pager | head -25; ls -la /boot; cat /etc/initramfs-tools/initramfs.conf 2>/dev/null | grep -vE "^#|^$"'))
+
+open(T + '/mem.py', 'w').write("""import glob,os
+T=0;N={}
+for d in glob.glob('/proc/[0-9]*'):
+    try:
+        v=int(open(d+'/smaps_rollup').read().split('Pss:')[1].split()[0]); n=os.path.basename(open(d+'/cmdline').read().split(chr(0))[0]); T+=v; N[n]=N.get(n,0)+v
+    except Exception: pass
+m={l.split(':')[0]:int(l.split()[1]) for l in open('/proc/meminfo')}
+g=lambda n:N.get(n,0)/1024
+print('usada %d MB | PSS %d | plasmashell %d kwin %d Xwayland %d firefox %d'%((m['MemTotal']-m['MemAvailable'])/1024,T/1024,g('plasmashell'),g('kwin_wayland'),g('Xwayland'),g('firefox-esr')))
+""")
+def poe(loc, rem):
+    import base64
+    b = base64.b64encode(open(loc, 'rb').read()).decode(); m.cmd(f'echo "{b}" | base64 -d > {rem}', 10)
+poe(T + '/mem.py', '/root/mem.py')
+def mede(): return m.cmd('sync; echo 3 > /proc/sys/vm/drop_caches; sleep 2; python3 /root/mem.py', 30)
 if nome == 'tugadc':
-    diz('### EXPERIENCIAS')
-    S = "$(ps -o user= -C plasmashell | head -1)"
-    med = r"""sleep 25; free -m | awk '/Mem/{print "usada",$3}'; for p in plasmashell kwin_wayland; do awk -v p=$p '/^Pss:/{print p,$2/1024}' /proc/$(pgrep -x $p | head -1)/smaps_rollup; done"""
-    diz('antes', m.cmd(med, 60))
-    for s in ('avahi-daemon.socket avahi-daemon', 'bluetooth', 'packagekit', 'udisks2', 'colord', 'ModemManager', 'accounts-daemon', 'upower', 'rtkit-daemon', 'tugadc-entrada', 'switcheroo-control', 'power-profiles-daemon', 'openvpn', 'wpa_supplicant'):
-        diz('parar', s, m.cmd(f'systemctl is-active {s} | tr "\\n" " "; systemctl stop {s} 2>/dev/null; sync; echo 3 > /proc/sys/vm/drop_caches; sleep 4; free -m | awk \'/Mem/{{print "usada",$3,"livre+cache",$7}}\'', 40))
-    R = "U=" + S + "; A=/home/$U/.config/plasma-org.kde.plasma.desktop-appletsrc; "
-    V = 'systemctl --user -M $U@ restart plasma-plasmashell; '
-    diz('applets', m.cmd(R + 'grep "^plugin=" $A'))
-    diz('plasmashell reiniciado igual', m.cmd(R + V + med, 90)); m.foto('igual')
-    for nomes in (['ChatAI'], ['ChatAI', 'aetum'], ['ChatAI', 'aetum', 'ike'], ['ChatAI', 'aetum', 'ike', 'systemtray']):
-        r = '|'.join(nomes)
-        diz('sem', r, m.cmd(R + f'systemctl --user -M $U@ stop plasma-plasmashell; sleep 2; grep -iE "^plugin=.*({r})" $A; sed -i -E "s/^plugin=.*({r}).*/plugin=org.kde.plasma.marginsseparator/I" $A; ' + V + med, 90)); m.foto('sem-' + str(len(nomes)))
+    diz('### SESSOES')
+    def entra(rot, espera=75):
+        m.cmd('systemctl stop sddm; systemctl stop user@1000.service; sleep 3; systemctl reset-failed; systemctl start sddm', 60)
+        m.espera('pgrep -x plasmashell >/dev/null', 90); time.sleep(espera); diz('SESSAO', rot, '=>', mede())
+    diz('como arrancou =>', mede()); entra('igual'); entra('igual outra vez')
+    m.cmd('systemctl disable --now bluetooth avahi-daemon.socket avahi-daemon openvpn cups.path cups.socket cups; systemctl mask --now bluetooth', 40); entra('sem bluetooth avahi openvpn cups')
+    M = 'mkdir -p /etc/systemd/user; for u in {}; do ln -sf /dev/null /etc/systemd/user/$u; done'
+    m.cmd(M.format('obex.service mpris-proxy.service dbus-org.bluez.obex.service')); entra('+ sem obex mpris-proxy')
+    m.cmd(M.format('plasma-xembedsniproxy.service "app-xembedsniproxy@autostart.service"')); entra('+ sem xembedsniproxy')
+    m.cmd(M.format('plasma-kaccess.service "app-kaccess@autostart.service"')); entra('+ sem kaccess'); diz(m.cmd('pgrep -a Xwayland; ls -la /proc/$(pgrep -x kwin_wayland)/fd | wc -l'))
+    m.cmd(M.format('drkonqi-coredump-pickup.service filter-chain.service "app-pam_kwallet_init@autostart.service"') + '; systemctl disable --now xfs_healer_start accounts-daemon udisks2', 30); entra('+ sem drkonqi filter-chain xfs_healer')
+    m.cmd('mkdir -p /etc/systemd/user.conf.d; printf "[Manager]\\nDefaultEnvironment=MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072\\n" > /etc/systemd/user.conf.d/a.conf'); entra('+ MALLOC_ARENA_MAX=2'); m.foto('sessao-leve')
+    m.cmd('rm /etc/systemd/user.conf.d/a.conf')
+    K = 'K=/home/tugadc/.config/kwinrc; '
+    diz('efeitos', m.cmd('grep -A40 "Plugins" /usr/share/tugadc/xdg/kwinrc'))
+    m.cmd(K + 'cp $K /root/kwinrc 2>/dev/null; for e in blur contrast slidingpopups fadingpopups wobblywindows translucency overview windowview desktopgrid screenedge slide squash scale login logout maximize morphingpopups frozenapp fullscreen sessionquit dialogparent diminactive; do sudo -u tugadc kwriteconfig6 --file kwinrc --group Plugins --key ${e}Enabled false; done'); entra('+ kwin sem efeitos')
+    m.cmd('rm -f /home/tugadc/.config/kwinrc; cp /root/kwinrc /home/tugadc/.config/kwinrc; chown tugadc: /home/tugadc/.config/kwinrc')
+    diz('### PLASMASHELL')
+    A = '/home/tugadc/.config/plasma-org.kde.plasma.desktop-appletsrc'; V = 'systemctl --user -M tugadc@ '
+    m.cmd(f'cp {A} /root/applets; cp /home/tugadc/.config/plasmarc /root/plasmarc 2>/dev/null')
+    def casca(rot, c):
+        m.cmd(V + f'stop plasma-plasmashell; sleep 1; cp /root/applets {A}; ' + c + f'; chown tugadc: {A}; rm -rf /home/tugadc/.cache/plasma* ; ' + V + 'start plasma-plasmashell', 40); time.sleep(28); diz('CASCA', rot, '=>', mede())
+    casca('igual', 'true'); casca('igual', 'true')
+    for p in ('com.mike.desktop', 'local.laetum.controlcenter', 'ChatAI-Plasmoid', 'org.kde.plasma.systemtray', 'org.kde.plasma.digitalclock', 'org.kde.plasma.icontasks', 'org.kde.plasma.kickoff'):
+        casca('sem ' + p, f'sed -i "s/^plugin={p}$/plugin=org.kde.plasma.marginsseparator/" {A}')
+    casca('tema default', 'sudo -u tugadc kwriteconfig6 --file plasmarc --group Theme --key name default'); m.cmd('sudo -u tugadc kwriteconfig6 --file plasmarc --group Theme --key name --delete')
+    casca('icones breeze-dark', 'sudo -u tugadc kwriteconfig6 --file kdeglobals --group Icons --key Theme breeze-dark'); m.cmd('sudo -u tugadc kwriteconfig6 --file kdeglobals --group Icons --key Theme --delete')
+    casca('wallpaper cor lisa', f'sed -i "s/^wallpaperplugin=.*/wallpaperplugin=org.kde.color/" {A}')
+    for e in ('QSG_RENDER_LOOP=basic', 'QT_QUICK_BACKEND=software', 'MALLOC_ARENA_MAX=1', 'QML_FORCE_DISK_CACHE=1', 'QT_SCALE_FACTOR_ROUNDING_POLICY=Round'):
+        casca(e, V + 'set-environment ' + e); m.cmd(V + 'unset-environment ' + e.split('=')[0])
+    diz('### FIREFOX')
+    F = 'sudo -u tugadc env HOME=/home/tugadc XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus WAYLAND_DISPLAY=wayland-0 '
+    S = 'https://www.publico.pt https://www.wikipedia.org https://www.rtp.pt https://github.com https://www.sapo.pt https://www.debian.org'
+    for rot, pref in (('processCount 8', ''), ('processCount 2', 'pref("dom.ipc.processCount", 2);'), ('processCount 8 repetido', ''), ('processCount 2 repetido', 'pref("dom.ipc.processCount", 2);')):
+        m.cmd(f"echo '{pref}' > /etc/firefox-esr/zz.js; rm -rf /home/tugadc/.mozilla /home/tugadc/.config/mozilla /home/tugadc/.cache/mozilla; ({F} firefox-esr {S} &) >/dev/null 2>&1", 8); time.sleep(75); diz('FIREFOX', rot, '=>', mede(), m.cmd('pgrep -fc firefox-esr')); m.cmd('pkill -f firefox-esr; sleep 4')
+else:
+    diz('MEDIDA', mede())
 m.fim()
