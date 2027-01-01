@@ -1,0 +1,881 @@
+/var/tmp/vm-tugadc/iso
+/var/tmp/vm-tugadc/iso/.disk
+/var/tmp/vm-tugadc/iso/.disk/info
+/var/tmp/vm-tugadc/iso/.disk/mkisofs
+/var/tmp/vm-tugadc/iso/boot
+/var/tmp/vm-tugadc/iso/boot/grub
+/var/tmp/vm-tugadc/iso/boot.catalog
+/var/tmp/vm-tugadc/iso/EFI
+/var/tmp/vm-tugadc/iso/EFI/boot
+/var/tmp/vm-tugadc/iso/efi.img
+/var/tmp/vm-tugadc/iso/live
+/var/tmp/vm-tugadc/iso/live/filesystem.packages
+/var/tmp/vm-tugadc/iso/live/filesystem.squashfs
+/var/tmp/vm-tugadc/iso/live/initrd.img-7.3.11+deb14-amd64
+/var/tmp/vm-tugadc/iso/live/vmlinuz-7.3.11+deb14-amd64
+/var/tmp/vm-tugadc/iso/sha256sum.README
+/var/tmp/vm-tugadc/iso/sha256sum.txt
+
+## /var/tmp/vm-tugadc/iso/boot/grub/config.cfg
+set default=0
+
+if [ x$feature_default_font_path = xy ] ; then
+    font=unicode
+else
+    font=$prefix/unicode.pf2
+fi
+
+# Copied from the netinst image
+if loadfont $font ; then
+    set gfxmode=800x600
+    set gfxpayload=keep
+    insmod efi_gop
+    insmod efi_uga
+    insmod video_bochs
+    insmod video_cirrus
+else
+    set gfxmode=auto
+    insmod all_video
+fi
+
+insmod gfxterm
+insmod png
+
+source /boot/grub/theme.cfg
+
+terminal_output gfxterm
+
+insmod play
+play 960 440 1 0 4 440 1
+
+## /var/tmp/vm-tugadc/iso/boot/grub/grub.cfg
+insmod part_gpt
+insmod part_msdos
+insmod iso9660
+insmod all_video
+insmod gfxterm
+insmod gfxmenu
+insmod png
+
+set default=0
+set timeout=15
+set gfxmode=1920x1080,1280x720,1024x768,auto
+set gfxpayload=keep
+loadfont /boot/grub/themes/tugadc/dejavu-mono-16.pf2
+loadfont /boot/grub/themes/tugadc/menu-16.pf2
+loadfont /boot/grub/themes/tugadc/menu-18.pf2
+terminal_output gfxterm
+set theme=/boot/grub/themes/tugadc/theme.txt
+export theme
+export gfxpayload
+
+# portugues de Portugal, se nada for escolhido
+if [ -z "$idioma" ]; then set idioma=pt_PT; fi
+if [ "$idioma" = "pt_PT" ]; then
+    set nome="Português (Portugal)"; set teclado="pt"; set fuso="Europe/Lisbon"
+    set t_exp="Experimentar o TUGADC"; set t_idi="Escolha o idioma"; set t_seg="Modo gráfico seguro"
+    set t_ver="Verificar se a pen ou o DVD está em bom estado"; set t_uefi="Definições da placa-mãe (UEFI)"; set t_des="Desligar"; set t_ins="Instalar o TUGADC"
+fi
+if [ "$idioma" = "pt_BR" ]; then
+    set nome="Português (Brasil)"; set teclado="br"; set fuso="America/Sao_Paulo"
+    set t_exp="Experimentar o TUGADC"; set t_idi="Escolha o idioma"; set t_seg="Modo gráfico seguro"
+    set t_ver="Verificar se o pen drive ou o DVD está em bom estado"; set t_uefi="Configurações da placa-mãe (UEFI)"; set t_des="Desligar"; set t_ins="Instalar o TUGADC"
+fi
+if [ "$idioma" = "es_ES" ]; then
+    set nome="Español"; set teclado="es"; set fuso="Europe/Madrid"
+    set t_exp="Probar TUGADC"; set t_idi="Elija el idioma"; set t_seg="Modo gráfico seguro"
+    set t_ver="Comprobar si el USB o el DVD está en buen estado"; set t_uefi="Configuración de la placa base (UEFI)"; set t_des="Apagar"; set t_ins="Instalar TUGADC"
+fi
+if [ "$idioma" = "fr_FR" ]; then
+    set nome="Français"; set teclado="fr"; set fuso="Europe/Paris"
+    set t_exp="Essayer TUGADC"
+## /var/tmp/vm-tugadc/iso/boot/grub/loopback.cfg
+source /boot/grub/grub.cfg
+
+## /var/tmp/vm-tugadc/iso/boot/grub/theme.cfg
+set color_normal=light-gray/black
+set color_highlight=white/dark-gray
+
+if [ -e /boot/grub/splash.png ]; then
+    set theme=/boot/grub/live-theme/theme.txt
+else
+    set menu_color_normal=cyan/blue
+    set menu_color_highlight=white/blue
+fi
+
+## /var/tmp/vm-tugadc/iso/boot/grub/x86_64-efi/grub.cfg
+if [ x$grub_platform == xefi -a x$lockdown != xy ] ; then
+    insmod part_acorn
+    insmod part_amiga
+    insmod part_apple
+    insmod part_bsd
+    insmod part_dfly
+    insmod part_dvh
+    insmod part_gpt
+    insmod part_msdos
+    insmod part_plan
+    insmod part_sun
+    insmod part_sunpc
+fi
+source /boot/grub/grub.cfg
+
+17:52:23 KERNEL /var/tmp/vm-tugadc/iso/live/vmlinuz-7.3.11+deb14-amd64 ARGS boot=live components username=tugadc user-fullname=TUGADC hostname=tugadc quiet splash loglevel=3 locales=pt_PT.UTF-8 keyboard-layouts=pt
+17:52:29 consola True
+17:52:39 plasmashell ao fim de 15 s
+17:55:30 ### MEM
+17:55:30 total        used        free      shared  buff/cache   available
+Mem:            7942        1018        5624         111        1646        6923
+Swap:           3971           0        3971
+MemTotal:        8133096 kB
+MemFree:         5759996 kB
+MemAvailable:    7089864 kB
+Cached:          1649816 kB
+Active(anon):     598204 kB
+AnonPages:        516616 kB
+Mapped:           335304 kB
+Shmem:            114336 kB
+Slab:              78908 kB
+SUnreclaim:        45108 kB
+KernelStack:        4848 kB
+PageTables:        11588 kB
+Percpu:             2448 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+always [madvise] never
+Linux tugadc 7.3.11+deb14-amd64 #1 SMP PREEMPT_DYNAMIC Debian 7.3.11-1 (2026-12-23) x86_64 GNU/Linux
+Startup finished in 3.131s (kernel) + 6.926s (userspace) = 10.058s 
+graphical.target reached after 6.925s in userspace.
+graphical.target
+17:55:30 ### PROC
+17:56:30 > > > > > > > > > > > > > > > > > > > > > > > CPU ocupado em repouso: 0.01 %  interrupcoes/s 84  trocas/s 63
+   0.08 % de um nucleo  org_kde_powerde
+   0.07 % de um nucleo  plasmashell
+   0.02 % de um nucleo  python3
+   0.02 % de um nucleo  kworker/1:3-events
+   0.02 % de um nucleo  kdamond.0
+PROCESSOS 50 PSS total MB 842
+  392.3 MB  priv  290.7  uid  1000  /usr/bin/plasmashell --no-respawn 
+  161.2 MB  priv   85.3  uid  1000  /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayl
+   31.7 MB  priv    8.9  uid  1000  /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_spizXu -listenfd 8 -listenfd 9 -displayfd 81 -w
+   23.3 MB  priv   11.5  uid  1000  /usr/bin/kded6 
+   15.6 MB  priv    7.8  uid  1000  /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil 
+   14.2 MB  priv    9.0  uid     0  python3 - 
+   13.9 MB  priv    7.8  uid  1000  /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde 
+   13.4 MB  priv    7.8  uid  1000  /usr/bin/ksecretd 
+   12.5 MB  priv    7.5  uid  1000  /usr/bin/ksmserver 
+   12.3 MB  priv    7.5  uid  1000  /usr/bin/kaccess 
+   12.1 MB  priv    7.7  uid  1000  /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 
+    9.7 MB  priv    5.4  uid  1000  /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd 
+    8.9 MB  priv    2.2  uid  1000  /usr/libexec/bluetooth/obexd 
+    8.9 MB  priv    4.0  uid  1000  /usr/bin/wireplumber 
+    8.8 MB  priv    2.9  uid     0  /usr/sbin/NetworkManager --no-daemon 
+    8.7 MB  priv    5.2  uid  1000  /usr/bin/startplasma-wayland 
+    6.8 MB  priv    4.0  uid     0  /sbin/init components splash 
+    6.4 MB  priv    3.0  uid     0  /usr/lib/x86_64-linux-gnu/sddm/sddm-helper --socket /tmp/sddm-auth-044dbc97-7a12-41af-ae8b-3a05
+    6.2 MB  priv    2.4  uid     0  /usr/libexec/udisks2/udisksd 
+    6.1 MB  priv    3.0  uid     0  /usr/bin/sddm 
+    5.9 MB  priv    3.5  uid  1000  /usr/libexec/xdg-desktop-portal 
+    5.4 MB  priv    3.1  uid     0  /usr/lib/systemd/systemd-udevd 
+    5.4 MB  priv    4.4  uid     0  /usr/lib/systemd/systemd-journald 
+    4.8 MB  priv    2.3  uid  1000  /usr/lib/systemd/systemd --user 
+    4.3 MB  priv    2.3  uid  1000  /usr/bin/xembedsniproxy 
+    4.3 MB  priv    2.5  uid  1000  /usr/bin/pipewire 
+    3.5 MB  priv    2.9  uid   979  /usr/lib/polkit-1/polkitd --no-debug --log-level=notice 
+    3.5 MB  priv    2.3  uid  1000  /usr/lib/x86_64-linux-gnu/libexec/drkonqi-coredump-processor --settle-first --pickup --uid 1000
+    3.5 MB  priv    1.0  uid     0  /usr/sbin/wpa_supplicant -u -O DIR=/run/wpa_supplicant GROUP=netdev -x/etc/wpa_supplicant/ 
+    2.7 MB  priv    1.7  uid     0  /usr/libexec/upowerd 
+    2.7 MB  priv    1.6  uid  1000  /usr/bin/kwin_wayland_wrapper --xwayland 
+    2.6 MB  priv    2.2  uid   987  /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --sy
+    2.5 MB  priv    1.4  uid  1000  /usr/bin/pipewire-pulse 
+    2.2 MB  priv    0.9  uid     0  /usr/lib/systemd/systemd-logind 
+    2.0 MB  priv    0.6  uid     0  /usr/bin/bash 
+    1.7 MB  priv    1.4  uid  1000  (sd-pam) 
+    1.5 MB  priv    0.7  uid   988  /usr/lib/systemd/systemd-timesyncd 
+    1.5 MB  priv    0.7  uid  1000  /usr/libexec/xdg-document-portal 
+    1.3 MB  priv    1.0  uid  1000  /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --s
+    1.3 MB  priv    0.7  uid     0  /usr/libexec/accounts-daemon 
+    1.1 MB  priv    0.7  uid     0  /usr/libexec/power-profiles-daemon 
+    0.9 MB  priv    0.5  uid  1000  /usr/libexec/xdg-permission-store 
+    0.9 MB  priv    0.6  uid  1000  /usr/bin/pipewire -c filter-chain.conf 
+    0.9 MB  priv    0.6  uid  1000  /usr/libexec/dconf-service 
+    0.9 MB  priv    0.3  uid   101  avahi-daemon: running [tugadc.local]  
+    0.4 MB  priv    0.2  uid  1000  /usr/bin/mpris-proxy 
+    0.4 MB  priv    0.2  uid   978  /usr/libexec/rtkit-daemon 
+    0.4 MB  priv    0.2  uid     0  /usr/sbin/cron -f 
+    0.2 MB  priv    0.1  uid     0  fusermount3 -o rw,nosuid,nodev,fsname=portal,auto_unmount,subtype=portal -- /run/user/1000/doc 
+    0.1 MB  priv    0.1  uid     0  /usr/libexec/xfsprogs/xfs_healer_start
+17:56:30 ### SERVICOS
+17:56:31 accounts-daemon.service       loaded active running Accounts Service
+avahi-daemon.service          loaded active running Avahi mDNS/DNS-SD Stack
+cron.service                  loaded active running Regular background program processing daemon
+dbus.service                  loaded active running D-Bus System Message Bus
+debug-shell.service           loaded active running Early root shell on /dev/ttyS0 FOR DEBUGGING ONLY
+NetworkManager.service        loaded active running Network Manager
+polkit.service                loaded active running Authorization Manager
+power-profiles-daemon.service loaded active running Power Profiles daemon
+rtkit-daemon.service          loaded active running RealtimeKit Scheduling Policy Service
+sddm.service                  loaded active running Simple Desktop Display Manager
+systemd-journald.service      loaded active running Journal Service
+systemd-logind.service        loaded active running User Login Management
+systemd-timesyncd.service     loaded active running Network Time Synchronization
+systemd-udevd.service         loaded active running Rule-based Manager for Device Events and Files
+udisks2.service               loaded active running Disk Manager
+upower.service                loaded active running Daemon for power management
+user@1000.service             loaded active running User Manager for UID 1000
+wpa_supplicant.service        loaded active running WPA supplicant
+xfs_healer_start.service      loaded active running Start Self Healing of XFS Metadata
+
+Fri 2027-01-01 18:06:34 UTC    10min - - fwupd-refresh.timer          fwupd-refresh.service
+Fri 2027-01-01 18:07:24 UTC    10min - - systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Fri 2027-01-01 23:03:51 UTC  5h 7min - - apt-daily.timer              apt-daily.service
+Sat 2027-01-02 00:00:00 UTC       6h - - dpkg-db-backup.timer         dpkg-db-backup.service
+Sat 2027-01-02 00:25:05 UTC       6h - - man-db.timer                 man-db.service
+Sat 2027-01-02 00:32:16 UTC       6h - - logrotate.timer              logrotate.service
+Sat 2027-01-02 06:55:00 UTC      12h - - apt-daily-upgrade.timer      apt-daily-upgrade.service
+Sun 2027-01-03 03:10:29 UTC 1 day 9h - - xfs_scrub_all.timer          xfs_scrub_all.service
+Sun 2027-01-03 03:10:39 UTC 1 day 9h - - e2scrub_all.timer            e2scrub_all.service
+Mon 2027-01-04 00:02:40 UTC   2 days - - fstrim.timer                 fstrim.service
+
+cups.path                           enabled enabled
+accounts-daemon.service             enabled enabled
+avahi-daemon.service                enabled enabled
+bluetooth.service                   enabled enabled
+console-setup.service               enabled enabled
+cron.service                        enabled enabled
+drkonqi-coredump-processor@.service enabled enabled
+e2scrub_reap.service                enabled enabled
+getty@.service                      enabled enabled
+grub2-common.service                enabled enabled
+keyboard-setup.service              enabled enabled
+live-config.service                 enabled enabled
+networking.service                  enabled enabled
+NetworkManager-dispatcher.service   enabled enabled
+NetworkManager-wait-online.service  enabled enabled
+NetworkManager.service              enabled enabled
+openvpn.service                     enabled enabled
+power-profiles-daemon.service       enabled enabled
+sddm.service                        enabled enabled
+systemd-pstore.service              enabled enabled
+systemd-timesyncd.service           enabled enabled
+udisks2.service                     enabled enabled
+wpa_supplicant.service              enabled enabled
+xfs_healer_start.service            enabled enabled
+zramswap.service                    enabled enabled
+system-xfs_healer.slice             enabled enabled
+system-xfs_scrub.slice              enabled enabled
+avahi-daemon.socket                 enabled enabled
+cups.socket                         enabled enabled
+polkit-agent-helper.socket          enabled enabled
+remote-fs.target                    enabled enabled
+apt-daily-upgrade.timer             enabled enabled
+apt-daily.timer                     enabled enabled
+dpkg-db-backup.timer                enabled enabled
+e2scrub_all.timer                   enabled enabled
+fstrim.timer                        enabled enabled
+fwupd-refresh.timer                 enabled enabled
+logrotate.timer                     enabled enabled
+man-db.timer                        enabled enabled
+xfs_scrub_all.timer                 enabled enabled
+17:56:31 U=tugadc
+dbus.service                          loaded active running D-Bus User Message Bus
+dconf.service                         loaded active running User preferences database
+drkonqi-coredump-pickup.service       loaded active running Consume pending crashes using DrKonqi
+filter-chain.service                  loaded active running PipeWire filter chain daemon
+mpris-proxy.service                   loaded active running Bluetooth mpris proxy
+obex.service                          loaded active running Bluetooth OBEX service
+pipewire-pulse.service                loaded active running PipeWire PulseAudio
+pipewire.service                      loaded active running PipeWire Multimedia Service
+plasma-kaccess.service                loaded active running KAccess
+plasma-kactivitymanagerd.service      loaded active running KActivityManager Activity manager Service
+plasma-kded6.service                  loaded active running KDE Daemon 6
+plasma-ksmserver.service              loaded active running KDE Session Management Server
+plasma-kwin_wayland.service           loaded active running KDE Wayland Compositor
+plasma-plasmashell.service            loaded active running KDE Plasma Workspace
+plasma-polkit-agent.service           loaded active running KDE PolicyKit Authentication Agent
+plasma-powerdevil.service             loaded active running Powerdevil
+plasma-xdg-desktop-portal-kde.service loaded active running Xdg Desktop Portal For KDE
+plasma-xembedsniproxy.service         loaded active running Handle legacy xembed system tray icons
+wireplumber.service                   loaded active running Multimedia Service Session Manager
+xdg-desktop-portal.service            loaded active running Portal service
+xdg-document-portal.service           loaded active running flatpak document portal service
+xdg-permission-store.service          loaded active running sandboxed app permission store
+ls: cannot access '/home/tugadc/.config/autostart': No such file or directory
+/etc/xdg/autostart:
+baloo_file.desktop	    kglobalacceld.desktop			     org.kde.plasmashell.desktop		powerdevil.desktop		 tugadc-pontos-arranque.desktop
+gmenudbusmenuproxy.desktop  org.kde.discover.notifier.desktop		     pam_kwallet_init.desktop			spice-vdagent.desktop		 xdg-user-dirs.desktop
+kaccess.desktop		    org.kde.plasma-fallback-session-restore.desktop  polkit-kde-authentication-agent-1.desktop	tugadc-instalador-icone.desktop  xembedsniproxy.desktop
+Mon 2027-01-04 00:00:00 UTC 2 days - - drkonqi-coredump-cleanup.timer drkonqi-coredump-cleanup.service
+17:56:31 ### CONFIG
+17:56:31 == /etc/sysctl.d/99-tugadc-performance.conf
+vm.swappiness = 100
+vm.vfs_cache_pressure = 50
+vm.dirty_ratio = 10
+vm.dirty_background_ratio = 5
+vm.max_map_count = 2147483642
+net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr
+== /etc/sysctl.d/README.sysctl
+Files located in this directory can set kernel parameters using the
+sysctl(8) or systemd-sysctl(8) tool which is typically run with a
+unit/init file started during the boot sequence.
+For details regarding the configuration files refer to
+sysctl.d(5) or sysctl.conf(5)
+== /usr/lib/sysctl.d/10-coredump-debian.conf
+kernel.core_pattern=core
+== /usr/lib/sysctl.d/50-default.conf
+kernel.sysrq = 0x01b6
+kernel.core_uses_pid = 1
+net.ipv4.conf.default.rp_filter = 2
+net.ipv4.conf.*.rp_filter = 2
+-net.ipv4.conf.all.rp_filter
+net.ipv4.conf.default.accept_source_route = 0
+net.ipv4.conf.*.accept_source_route = 0
+-net.ipv4.conf.all.accept_source_route
+net.ipv4.conf.default.promote_secondaries = 1
+net.ipv4.conf.*.promote_secondaries = 1
+-net.ipv4.conf.all.promote_secondaries
+-net.ipv4.ping_group_range = 0 2147483647
+-net.core.default_qdisc = fq_codel
+fs.protected_hardlinks = 1
+fs.protected_symlinks = 1
+fs.protected_regular = 2
+fs.protected_fifos = 1
+vm.max_map_count = 1048576
+== /usr/lib/sysctl.d/50-pid-max.conf
+kernel.pid_max = 4194304
+== /usr/lib/sysctl.d/60-tugadc.conf
+vm.page-cluster = 0
+== /etc/default/zramswap
+ALGO=zstd
+PERCENT=50
+PRIORITY=100
+== /etc/systemd/journald.conf
+[Journal]
+== /etc/environment
+== /etc/modprobe.d/amd64-microcode-blacklist.conf
+blacklist microcode
+== /etc/modprobe.d/dkms.conf
+== /etc/modprobe.d/intel-microcode-blacklist.conf
+blacklist microcode
+== /etc/modules-load.d/cups-filters.conf
+lp
+ppdev
+parport_pc
+== /etc/modules-load.d/modules.conf
+== /etc/modules-load.d/tugadc.conf
+ntsync
+tcp_bbr
+== /etc/udev/rules.d/60-ioschedulers.rules
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+== /etc/udev/rules.d/70-persistent-cd.rules
+== /etc/security/limits.d/10-coredump-debian.conf
+*               soft    core            0
+root            soft    core            0
+*               hard    core            infinity
+root            hard    core            infinity
+== /etc/security/limits.d/25-pw-rlimits.conf
+@pipewire   - rtprio  95
+@pipewire   - nice    -19
+@pipewire   - memlock 4194304
+17:56:31 Trolltech.conf	gtk-4.0    kactivitymanagerd-statsrc  kded5rc	   kglobalshortcutsrc	  kwinrc	   plasma-org.kde.plasma.desktop-appletsrc  pulse	      xsettingsd
+dconf		gtkrc	   kactivitymanagerdrc	      kdedefaults  ktimezonedrc		  kxkbrc	   plasmashellrc			    user-dirs.dirs
+gtk-3.0		gtkrc-2.0  kconf_updaterc	      kdeglobals   kwinoutputconfig.json  plasma-localerc  powermanagementprofilesrc		    user-dirs.locale
+== kwinrc
+[Desktops]
+Id_1=1f79e4f0-3e85-4c5e-adb9-31a6654da3f3
+Id_2=473bb7e8-6147-4af8-9b68-05dbc3310105
+Id_3=24c529bf-0f90-441f-b449-b5589124132f
+Id_4=09865201-fec3-4efa-bc7d-b5128187355d
+
+[Tiling][09865201-fec3-4efa-bc7d-b5128187355d][cbc39429-983c-40c1-a973-9286f8e20d99]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][1f79e4f0-3e85-4c5e-adb9-31a6654da3f3][cbc39429-983c-40c1-a973-9286f8e20d99]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][24c529bf-0f90-441f-b449-b5589124132f][cbc39429-983c-40c1-a973-9286f8e20d99]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][473bb7e8-6147-4af8-9b68-05dbc3310105][cbc39429-983c-40c1-a973-9286f8e20d99]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Xwayland]
+Scale=1
+== kdeglobals
+[ColorEffects:Disabled]
+ChangeSelectionColor=
+Color=56,56,56
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65
+ContrastEffect=1
+Enable=
+IntensityAmount=0.1
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color=56,56,56
+ColorAmount=0.025
+ColorEffect=2
+ContrastAmount=0.1
+ContrastEffect=2
+Enable=false
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate=50,42,32
+BackgroundNormal=41,35,28
+DecorationFocus=227,182,84
+DecorationHover=227,182,84
+ForegroundActive=227,182,84
+ForegroundInactive=185,172,143
+ForegroundLink=235,196,108
+ForegroundNegative=255,138,122
+ForegroundNeutral=240,164,75
+ForegroundNormal=246,235,208
+ForegroundPositive=108,199,154
+ForegroundVisited=201,169,216
+
+[Colors:Complementary]
+BackgroundAlternate=10,9,8
+BackgroundNormal=20,17,13
+DecorationFocus=227,182,84
+DecorationHover=227,182,84
+ForegroundActive=227,182,84
+ForegroundInactive=185,172,143
+ForegroundLink=227,182,84
+ForegroundNegative=255,138,122
+ForegroundNeutral=240,164,75
+ForegroundNormal=246,235,208
+ForegroundPositive=108,199,154
+ForegroundVisited=201,169,216
+
+[Colors:Header]
+BackgroundAlternate=28,24,20
+BackgroundNormal=20,17,13
+DecorationFocus=227,182,84
+DecorationHover=227,182,84
+ForegroundActive=227,182,84
+ForegroundInactive=185,172,143
+ForegroundLink=235,196,108
+ForegroundNegative=255,138,122
+ForegroundNeutral=240,164,75
+ForegroundNormal=246,235,208
+ForegroundPositive=108,199,154
+ForegroundVisited=201,169,216
+
+[Colors:Header][Inactive]
+BackgroundAlternate=20,17,13
+BackgroundNormal=28,24,20
+DecorationFocus=227,182,84
+DecorationHover=227,182,84
+ForegroundActive=227,182,84
+ForegroundInactive=185,172,143
+ForegroundLink=235,196,108
+ForegroundNegative=255,138,122
+ForegroundNeutral=240,164,75
+ForegroundNormal=246,235,208
+ForegroundPositive=108,199,154
+ForegroundVisited=201,169,216
+
+[Colors:Selection]
+BackgroundAlternate=201,154,60
+BackgroundNormal=227,182,84
+DecorationFocus=227,182,84
+DecorationHover=227,182,84
+ForegroundActive=20,17,13
+ForegroundInactive=20,17,13
+ForegroundLink=20,17,13
+ForegroundNegative=255,138,122
+ForegroundNeutral=240,164,75
+ForegroundNormal=20,17,13
+ForegroundPositive=108,199,154
+ForegroundVisited=201,169,216
+
+[Colors:Tooltip]
+BackgroundAlternate=28,24,20
+BackgroundNormal=16,14,11
+DecorationFocus=227,182,84
+DecorationHover=227,182,84
+ForegroundActive=227,182,84
+ForegroundInactive=185,172,143
+ForegroundLink=235,196,108
+ForegroundNegative=255,138,122
+ForegroundNeutral=240,164,75
+ForegroundNormal=246,235,208
+ForegroundPositive=108,199,154
+ForegroundVisited=201,169,216
+
+[Colors:View]
+BackgroundAlternate=24,20,16
+BackgroundNormal=16,14,11
+DecorationFocus=227,182,84
+DecorationHover=227,182,84
+ForegroundActive=227,182,84
+ForegroundInactive=185,172,143
+ForegroundLink=235,196,108
+ForegroundNegative=255,138,122
+ForegroundNeutral=240,164,75
+ForegroundNormal=246,235,208
+ForegroundPositive=108,199,154
+ForegroundVisited=201,169,216
+
+[Colors:Window]
+BackgroundAlternate=20,17,13
+BackgroundNormal=28,24,20
+DecorationFocus=227,182,84
+DecorationHover=227,182,84
+ForegroundActive=227,182,84
+ForegroundInactive=185,172,143
+ForegroundLink=235,196,108
+ForegroundNegative=255,138,122
+ForegroundNeutral=240,164,75
+ForegroundNormal=246,235,208
+ForegroundPositive=108,199,154
+ForegroundVisited=201,169,216
+
+[General]
+ColorSchemeHash=a596ed5dea1223926b6babe12fdea1d4d2eae995
+
+[KDE]
+contrast=4
+frameContrast=0.2
+
+[WM]
+activeBackground=20,17,13
+activeBlend=246,235,208
+activeForeground=246,235,208
+inactiveBackground=28,24,20
+inactiveBlend=185,172,143
+inactiveForeground=185,172,143
+== kded5rc
+[Module-device_automounter]
+autoload=false
+== plasmashellrc
+[PlasmaViews][Panel 2]
+alignment=1
+floating=1
+panelLengthMode=1
+panelOpacity=0
+panelVisibility=0
+shell=org.kde.plasma.desktop
+
+[PlasmaViews][Panel 2][Defaults]
+thickness=44
+
+[PlasmaViews][Panel 5]
+alignment=132
+floating=1
+panelLengthMode=1
+panelOpacity=0
+panelVisibility=0
+shell=org.kde.plasma.desktop
+
+[PlasmaViews][Panel 5][Defaults]
+thickness=44
+
+[PlasmaViews][Panel 7]
+alignment=2
+floating=1
+panelLengthMode=1
+panelOpacity=0
+panelVisibility=0
+shell=org.kde.plasma.desktop
+
+[PlasmaViews][Panel 7][Defaults]
+thickness=44
+
+[Updates]
+performed=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/containmentactions_middlebutton.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/digitalclock_migrate_font_settings.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/digitalclock_migrate_showseconds_setting.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/digitalclock_rename_timezonedisplay_key.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/folderview_fix_recursive_screenmapping.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/keyboardlayout_migrateiconsetting.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/keyboardlayout_remove_shortcut.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/klipper_clear_config.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/maintain_existing_desktop_icon_sizes.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/mediaframe_migrate_useBackground_setting.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/migrate_font_weights.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/move_desktop_layout_config.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/no_middle_click_paste_on_panels.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/systemloadviewer_systemmonitor.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/taskmanager_configUpdate_wheelEnabled.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/unlock_widgets.js
+== powermanagementprofilesrc
+[Migration]
+MigratedProfilesToPlasma6=powerdevilrc
+== plasma-org.kde.plasma.desktop-appletsrc
+[ActionPlugins][0]
+RightButton;NoModifier=org.kde.contextmenu
+
+[ActionPlugins][1]
+RightButton;NoModifier=org.kde.contextmenu
+
+[Containments][1]
+ItemGeometries-1920x1080=
+ItemGeometriesHorizontal=
+activityId=3d6955f9-51dc-469f-bd6e-fad97f86f839
+formfactor=0
+immutability=1
+lastScreen=0
+location=0
+plugin=org.kde.plasma.folder
+wallpaperplugin=org.kde.image
+
+[Containments][2]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=4
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][2][Applets][3]
+immutability=1
+plugin=org.kde.plasma.kickoff
+
+[Containments][2][Applets][3][Configuration]
+popupHeight=400
+popupWidth=560
+
+[Containments][2][Applets][3][Configuration][General]
+favorites=preferred://browser,org.kde.discover.desktop,org.kde.dolphin.desktop,org.kde.konsole.desktop,org.kde.kate.desktop,vlc.desktop,org.kde.plasma-systemmonitor.desktop,systemsettings.desktop
+favoritesPortedToKAstats=true
+icon=tugadc
+
+[Containments][2][Applets][4]
+immutability=1
+plugin=com.mike.desktop
+
+[Containments][2][Applets][4][Configuration][Pills]
+pillsDotSize=4
+pillsGap=3
+pillsLineLength=8
+pillsMargin=3
+
+[Containments][2][General]
+AppletOrder=3;4
+
+[Containments][5]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=4
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][5][Applets][6]
+immutability=1
+plugin=org.kde.plasma.icontasks
+
+[Containments][5][Applets][6][Configuration][General]
+iconSpacing=1
+launchers=applications:firefox-esr.desktop,applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:systemsettings.desktop
+
+[Containments][5][General]
+AppletOrder=6
+
+[Containments][7]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=4
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][7][Applets][20]
+immutability=1
+plugin=local.laetum.controlcenter
+
+[Containments][7][Applets][20][Configuration][General]
+headerBadge=3
+showBatteryIndicator=false
+showNetworkIndicator=false
+showNotificationIndicator=false
+showPrintQueue=false
+showVolumeIndicator=false
+tiles=wifi,bluetooth,nightlight,dnd,airplane,powerprofile,microphone,keepawake,darkmode,clipboard,colorpicker,screenshot,hotspot,vpn
+
+[Containments][7][Applets][21]
+immutability=1
+plugin=org.kde.plasma.digitalclock
+
+[Containments][7][Applets][21][Configuration]
+popupHeight=400
+popupWidth=560
+
+[Containments][7][Applets][21][Configuration][Appearance]
+customDateFormat=dd/MM/yy
+dateFormat=custom
+fontWeight=400
+showDate=true
+
+[Containments][7][Applets][8]
+immutability=1
+plugin=ChatAI-Plasmoid
+
+[Containments][7][Applets][8][Configuration][General]
+loadOnStartup=false
+
+[Containments][7][Applets][9]
+activityId=
+formfactor=0
+immutability=1
+lastScreen=-1
+location=0
+plugin=org.kde.plasma.systemtray
+popupHeight=432
+popupWidth=432
+wallpaperplugin=org.kde.image
+
+[Containments][7][Applets][9][Applets][10]
+immutability=1
+plugin=org.kde.kscreen
+
+[Containments][7][Applets][9][Applets][11]
+immutability=1
+plugin=org.kde.plasma.cameraindicator
+
+[Containments][7][Applets][9][Applets][12]
+immutability=1
+plugin=org.kde.plasma.clipboard
+
+[Containments][7][Applets][9][Applets][13]
+immutability=1
+plugin=org.kde.plasma.devicenotifier
+
+[Containments][7][Applets][9][Applets][14]
+immutability=1
+plugin=org.kde.plasma.keyboardlayout
+
+[Containments][7][Applets][9][Applets][15]
+immutability=1
+plugin=org.kde.plasma.manage-inputmethod
+
+[Containments][7][Applets][9][Applets][16]
+immutability=1
+plugin=org.kde.plasma.networkmanagement
+
+[Containments][7][Applets][9][Applets][17]
+immutability=1
+plugin=org.kde.plasma.notifications
+
+[Containments][7][Applets][9][Applets][19]
+immutability=1
+plugin=org.kde.plasma.volume
+
+[Containments][7][Applets][9][Applets][19][Configuration][General]
+migrated=true
+
+[Containments][7][Applets][9][Applets][22]
+immutability=1
+plugin=org.kde.plasma.brightness
+
+[Containments][7][Applets][9][Applets][23]
+immutability=1
+plugin=org.kde.plasma.battery
+
+[Containments][7][Applets][9][General]
+extraItems=org.kde.kscreen,org.kde.plasma.battery,org.kde.plasma.bluetooth,org.kde.plasma.brightness,org.kde.plasma.cameraindicator,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.plasma.keyboardlayout,org.kde.plasma.manage-inputmethod,org.kde.plasma.mediacontroller,org.kde.plasma.networkmanagement,org.kde.plasma.notifications,org.kde.plasma.volume
+knownItems=org.kde.kscreen,org.kde.plasma.battery,org.kde.plasma.bluetooth,org.kde.plasma.brightness,org.kde.plasma.cameraindicator,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.plasma.keyboardlayout,org.kde.plasma.manage-inputmethod,org.kde.plasma.mediacontroller,org.kde.plasma.networkmanagement,org.kde.plasma.notifications,org.kde.plasma.volume,org.kde.plasma.printmanager
+
+[Containments][7][General]
+AppletOrder=8;9;20;21
+
+[ScreenMapping]
+itemsOnDisabledScreens=
+screenMapping=desktop:/tugadc-instalador.desktop,0,3d6955f9-51dc-469f-bd6e-fad97f86f839
+ls: cannot access '/etc/skel/.config': No such file or directory
+/etc/skel:
+KDE_APPLICATIONS_AS_SCOPE=1
+KDE_FULL_SESSION=true
+KDE_SESSION_UID=1000
+KDE_SESSION_VERSION=6
+PLASMA_PRELOAD_POLICY=none
+QT_WAYLAND_RECONNECT=1
+XDG_CONFIG_DIRS=/home/tugadc/.config/kdedefaults:/usr/share/tugadc/xdg:/etc/xdg
+XDG_CURRENT_DESKTOP=KDE
+17:56:31 ### PACOTES
+17:56:33 1466
+]8;;device file or partition path\NAME]8;;\       ]8;;type of the device\TYPE]8;;\      ]8;;size of the swap area\SIZE]8;;\ ]8;;bytes in use\USED]8;;\ ]8;;swap priority\PRIO]8;;\
+/dev/zram0 partition 3.9G   0B  100
+NAME       ALGORITHM DISKSIZE  DATA COMPR TOTAL STREAMS MOUNTPOINT
+/dev/zram0 zstd          3.9G    4K   59B   20K         [SWAP]
+78
+boot=live components username=tugadc user-fullname=TUGADC hostname=tugadc quiet splash loglevel=3 locales=pt_PT.UTF-8 keyboard-layouts=pt systemd.debug_shell=ttyS0
+4.332s live-config.service
+3.178s ldconfig.service
+1.077s console-setup.service
+ 866ms dev-sr0.device
+ 582ms dev-loop0.device
+ 331ms systemd-udev-trigger.service
+ 312ms NetworkManager.service
+ 286ms systemd-binfmt.service
+ 283ms systemd-modules-load.service
+ 263ms accounts-daemon.service
+ 254ms proc-sys-fs-binfmt_misc.mount
+ 245ms udisks2.service
+ 238ms networking.service
+ 214ms plymouth-quit-wait.service
+ 213ms plymouth-quit.service
+ 189ms xfs_healer_start.service
+ 182ms systemd-journald.service
+ 168ms systemd-logind.service
+ 164ms systemd-udevd.service
+ 162ms modprobe@configfs.service
+ 161ms plymouth-start.service
+ 161ms user@1000.service
+ 142ms avahi-daemon.service
+ 140ms polkit.service
+ 120ms modprobe@efi_pstore.service
+total 240213
+drwxr-xr-x 2 root root       119 Dec 31 00:46 .
+drwxr-xr-x 1 root root       140 Jan  1 17:52 ..
+-rw-r--r-- 2 root root    300344 Dec 23 14:00 config-7.3.11+deb14-amd64
+-rw-r--r-- 1 root root 230864238 Dec 31 00:46 initrd.img-7.3.11+deb14-amd64
+-rw-r--r-- 2 root root  14813120 Dec 23 14:00 vmlinuz-7.3.11+deb14-amd64
+MODULES=most
+BUSYBOX=auto
+KEYMAP=n
+COMPRESS=zstd
+DEVICE=
+NFSROOT=auto
+RUNSIZE=10%
+FSTYPE=auto
+17:56:33 ### SESSOES
+17:56:36 como arrancou => usada 993 MB | PSS 837 | plasmashell 392 kwin 161 Xwayland 31 firefox 0
+17:58:00 SESSAO igual => usada 984 MB | PSS 814 | plasmashell 371 kwin 152 Xwayland 29 firefox 0
+17:59:24 SESSAO igual outra vez => usada 976 MB | PSS 813 | plasmashell 369 kwin 152 Xwayland 30 firefox 0
+18:00:49 SESSAO sem bluetooth avahi openvpn cups => usada 977 MB | PSS 813 | plasmashell 368 kwin 151 Xwayland 30 firefox 0
+18:02:13 SESSAO + sem obex mpris-proxy => usada 961 MB | PSS 805 | plasmashell 367 kwin 153 Xwayland 29 firefox 0
+18:03:38 SESSAO + sem xembedsniproxy => usada 972 MB | PSS 805 | plasmashell 366 kwin 154 Xwayland 29 firefox 0
+18:05:02 SESSAO + sem kaccess => usada 969 MB | PSS 795 | plasmashell 368 kwin 151 Xwayland 29 firefox 0
+18:05:02 5226 /usr/bin/Xwayland :0 -auth /run/user/1000/xauth_MKvSEm -listenfd 8 -listenfd 9 -displayfd 80 -wm 85 -rootless
+156
+18:06:26 SESSAO + sem drkonqi filter-chain xfs_healer => usada 964 MB | PSS 794 | plasmashell 371 kwin 149 Xwayland 28 firefox 0
+18:07:53 SESSAO + MALLOC_ARENA_MAX=2 => usada 982 MB | PSS 804 | plasmashell 379 kwin 153 Xwayland 28 firefox 0
+18:07:55 efeitos [Plugins]
+blurEnabled=true
+contrastEnabled=false
+18:09:19 SESSAO + kwin sem efeitos => usada 968 MB | PSS 788 | plasmashell 379 kwin 134 Xwayland 29 firefox 0
+18:09:19 ### PLASMASHELL
+18:09:51 CASCA igual => usada 974 MB | PSS 794 | plasmashell 383 kwin 136 Xwayland 29 firefox 0
+18:10:24 CASCA igual => usada 950 MB | PSS 791 | plasmashell 390 kwin 126 Xwayland 29 firefox 0
+18:10:56 CASCA sem com.mike.desktop => usada 947 MB | PSS 784 | plasmashell 380 kwin 128 Xwayland 29 firefox 0
+18:11:28 CASCA sem local.laetum.controlcenter => usada 956 MB | PSS 783 | plasmashell 381 kwin 128 Xwayland 29 firefox 0
+18:12:00 CASCA sem ChatAI-Plasmoid => usada 955 MB | PSS 782 | plasmashell 379 kwin 128 Xwayland 29 firefox 0
+18:12:33 CASCA sem org.kde.plasma.systemtray => usada 939 MB | PSS 769 | plasmashell 366 kwin 126 Xwayland 29 firefox 0
+18:13:05 CASCA sem org.kde.plasma.digitalclock => usada 941 MB | PSS 781 | plasmashell 378 kwin 126 Xwayland 29 firefox 0
+18:13:37 CASCA sem org.kde.plasma.icontasks => usada 941 MB | PSS 779 | plasmashell 378 kwin 126 Xwayland 29 firefox 0
+18:14:09 CASCA sem org.kde.plasma.kickoff => usada 947 MB | PSS 781 | plasmashell 378 kwin 127 Xwayland 29 firefox 0
+18:14:42 CASCA tema default => usada 959 MB | PSS 804 | plasmashell 399 kwin 130 Xwayland 28 firefox 0
+18:15:14 CASCA icones breeze-dark => usada 948 MB | PSS 790 | plasmashell 382 kwin 131 Xwayland 28 firefox 0
+18:15:46 CASCA wallpaper cor lisa => usada 959 MB | PSS 788 | plasmashell 383 kwin 130 Xwayland 29 firefox 0
+18:16:18 CASCA QSG_RENDER_LOOP=basic => usada 943 MB | PSS 773 | plasmashell 371 kwin 126 Xwayland 28 firefox 0
+18:16:51 CASCA QT_QUICK_BACKEND=software => usada 757 MB | PSS 582 | plasmashell 171 kwin 129 Xwayland 36 firefox 0
+18:17:23 CASCA MALLOC_ARENA_MAX=1 => usada 989 MB | PSS 815 | plasmashell 407 kwin 131 Xwayland 28 firefox 0
+18:17:55 CASCA QML_FORCE_DISK_CACHE=1 => usada 985 MB | PSS 822 | plasmashell 382 kwin 129 Xwayland 28 firefox 0
+18:18:28 CASCA QT_SCALE_FACTOR_ROUNDING_POLICY=Round => usada 987 MB | PSS 822 | plasmashell 381 kwin 130 Xwayland 28 firefox 0
+18:18:28 ### FIREFOX
+18:19:45 FIREFOX processCount 8 => usada 2570 MB | PSS 2597 | plasmashell 374 kwin 144 Xwayland 24 firefox 602 21
+18:21:07 FIREFOX processCount 2 => usada 2715 MB | PSS 2747 | plasmashell 375 kwin 146 Xwayland 24 firefox 574 22
+18:22:29 FIREFOX processCount 8 repetido => usada 2781 MB | PSS 2801 | plasmashell 375 kwin 146 Xwayland 24 firefox 620 22
+18:23:50 FIREFOX processCount 2 repetido => usada 2549 MB | PSS 2526 | plasmashell 375 kwin 145 Xwayland 24 firefox 608 22
