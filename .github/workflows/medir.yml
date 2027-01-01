@@ -1,19 +1,39 @@
-name: Consultar Debian
+name: Medir memória
 on: { push: { branches: [medir-memoria] } }
-permissions: { contents: read }
+permissions: { contents: write, actions: read }
 jobs:
-  ver:
+  medir:
     runs-on: ubuntu-latest
-    container: debian:testing
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { iso: [tugadc, soplos] } }
+    env: { GH_TOKEN: "${{ github.token }}" }
     steps:
+      - uses: actions/checkout@v6
       - run: |
-          sed -i 's/^Components: main$/Components: main contrib non-free-firmware/' /etc/apt/sources.list.d/debian.sources; apt-get update -qq
-          apt-cache policy calamares calamares-settings-debian grub-btrfs snapper timeshift grub-pc grub-efi-amd64 grub-efi-amd64-signed shim-signed kdialog cryptsetup-initramfs os-prober qml6-module-qtquick-effects plasma-print-manager btrfs-progs live-config | grep -E '^[a-z]|Cand'
-          apt-cache depends calamares | head -60
-          cd /tmp; apt-get download -qq calamares calamares-settings-debian grub-pc grub-efi-amd64 grub2-common grub-efi-amd64-signed cups-daemon print-manager plasma-discover live-config live-config-systemd 2>&1 | tail -1
-          for p in *.deb; do echo "=== $p"; dpkg-deb -c $p | awk '{print $6}' | grep -vE '/$|locale|/doc/|\.mo$|x86_64-efi/|i386-pc/' | head -90; done
-          for p in grub-pc grub-efi-amd64 cups-daemon calamares; do mkdir $p; dpkg-deb -e ${p}_*.deb $p; done
-          echo "=== POSTINST GRUB EFI"; cat grub-efi-amd64/postinst | sed -n '1,900p' | grep -nE 'bootloader_id|grub-install|install_devices|ucf|default/grub' | head -60
-          dpkg-deb -x calamares-settings-debian_*.deb csd; tail -n +1 csd/usr/share/calamares/helpers/* csd/etc/calamares/settings.conf | grep -v '^#'
-          mkdir g; dpkg-deb -x grub-efi-amd64-signed_*.deb g; for f in $(find g -name '*.signed'); do echo "== $f"; strings -n 12 $f 2>/dev/null | grep -E 'EFI/debian|cmdpath|prefix' | head; grep -aoE '[ -~]{0,200}EFI/debian[ -~]{0,200}' $f | head -5; done
-          dpkg-deb -x cups-daemon_*.deb c; cat c/usr/lib/systemd/system/cups.*
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+          sudo apt-get update -qq; sudo apt-get install -y -qq qemu-system-x86 imagemagick >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload; sudo udevadm trigger --name-match=kvm
+          sudo mkdir -p /mnt/i; sudo chmod 777 /mnt/i; df -h / /mnt
+      - if: matrix.iso == 'tugadc'
+        run: gh run download 52872519205 -n tugadc-iso -D /mnt/i -R "$GITHUB_REPOSITORY"
+      - if: matrix.iso == 'soplos'
+        run: |
+          curl -s 'https://sourceforge.net/projects/soplos-linux-tyson/rss?path=/' | grep -oE '<link>[^<]+' | head
+          curl -fL --retry 5 -A 'Wget/1.21' -o /mnt/i/soplos.iso -w '%{url_effective}\n' https://sourceforge.net/projects/soplos-linux-tyson/files/latest/download
+          ls -l /mnt/i; file /mnt/i/soplos.iso
+      - run: sudo python3 -u scripts/medir.py "$(ls /mnt/i/*.iso)" ${{ matrix.iso }} saida 2>&1 | tee registo.txt; mkdir -p saida; cp registo.txt saida/
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "medir-${{ matrix.iso }}", path: saida }
+  mostrar:
+    needs: medir
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: medidas }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "medir-*", path: novas }
+      - run: |
+          git config user.name "David Caixinha"; git config user.email tugatechlabDC@users.noreply.github.com
+          mkdir -p comparar; cp -r novas/* comparar/; rm -r novas; git add -A; git commit -qm "Medidas: TUGADC e Soplos"; git push -q
