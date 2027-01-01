@@ -90,6 +90,8 @@ for p in pacotes/*/; do
     for f in preinst postinst prerm postrm; do
         [ ! -e "$tmp/pacote/DEBIAN/$f" ] || chmod 755 "$tmp/pacote/DEBIAN/$f"
     done
+    # a versão da TUGADC vem sempre do ficheiro VERSAO
+    grep -rlIF '@VERSAO@' "$tmp/pacote" | xargs -r sed -i "s/@VERSAO@/$VERSAO/g"
     for ts in "$tmp"/pacote/usr/share/calamares/branding/*/lang/*.ts; do
         [ -f "$ts" ] || continue
         /usr/lib/qt6/bin/lrelease -silent "$ts" && rm "$ts"

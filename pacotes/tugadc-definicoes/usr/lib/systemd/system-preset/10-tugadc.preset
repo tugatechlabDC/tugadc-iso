@@ -7,3 +7,5 @@ disable cups-browsed.service
 disable openvpn.service
 disable avahi-daemon.service
 disable avahi-daemon.socket
+# So faz falta com discos XFS: o instalador volta a liga-lo se for esse o escolhido
+disable xfs_healer_start.service

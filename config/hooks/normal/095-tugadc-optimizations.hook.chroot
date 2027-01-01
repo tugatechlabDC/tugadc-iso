@@ -19,11 +19,11 @@ find /etc/skel -type d -exec chmod 755 {} +
 find /etc/skel -type f -exec chmod 644 {} +
 
 echo "TUGADC: servicos desligados"
-for s in openvpn.service avahi-daemon.service avahi-daemon.socket; do
+for s in openvpn.service avahi-daemon.service avahi-daemon.socket xfs_healer_start.service; do
     if [ -e "/usr/lib/systemd/system/$s" ]; then systemctl disable "$s"; fi
 done
 systemctl --global disable filter-chain.service || true
-for s in openvpn avahi-daemon; do
+for s in openvpn avahi-daemon xfs_healer_start; do
     [ ! -e "/etc/systemd/system/multi-user.target.wants/$s.service" ] || falha "o $s arranca sempre"
 done
 [ -e /etc/systemd/system/bluetooth.target.wants/bluetooth.service ] || falha "o Bluetooth ficou desligado"
@@ -47,6 +47,9 @@ f=/etc/apt/sources.list.d/tugadc-kernel-installer.sources
 [ -e "$f" ] || falha "falta $f"
 [ -e "$(sed -n 's/^Signed-By: *//p' "$f")" ] || falha "falta a chave do repositorio"
 cat "$f"
+
+echo "TUGADC: versao"
+if grep -rlF "@VERSAO@" /usr/lib/os-release /usr/share/calamares/branding; then falha "versao por preencher"; fi
 
 echo "TUGADC: sysctl"
 # aqui so se confirma o ficheiro: os valores aplicam-se quando o sistema arranca

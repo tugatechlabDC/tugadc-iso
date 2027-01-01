@@ -31,7 +31,7 @@ class Maquina:
             a += ['-global', 'driver=cfi.pflash01,property=secure,value=on',
                   '-drive', 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.ms.fd', '-drive', f'if=pflash,format=raw,file={T}/vars.fd']
         a += ['-cdrom', iso, '-boot', 'd'] if cd else ['-boot', 'c']
-        if mais:  # com mais discos, arrancar sempre pelo do sistema
+        if mais and not cd:  # com mais discos, arrancar sempre pelo do sistema
             i = next(i for i, x in enumerate(a) if x.startswith(f'file={disco}'))
             a[i] = a[i].replace('if=virtio', 'if=none,id=d0'); a[i + 1:i + 1] = ['-device', 'virtio-blk-pci,drive=d0,bootindex=0']
             a = a[:a.index('-boot')]
@@ -347,7 +347,7 @@ def main():
         verifica(f'{k} primeiras sessões com painéis', primeiras_sessoes(k) == 0)
     m = arranca('20-primeiro')
     r = m.cmd('. /etc/os-release; echo $PRETTY_NAME; findmnt -no FSTYPE,SOURCE /; systemctl is-system-running --wait; systemctl --failed --no-legend --plain; dpkg -l | grep -E "live-|calamares|tugadc|grub-" | cut -c1-70; mokutil --sb-state 2>/dev/null; cat /etc/default/keyboard | grep LAYOUT; cat /etc/default/locale; cat /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null | head; swapon', 120); diz(r)
-    verifica('nome do sistema', 'TUGADC' in r); verifica('sem serviços a falhar', '.service' not in r.split('dpkg')[0].split('\nii')[0]); verifica('instalador retirado', 'calamares' not in r and 'live-boot' not in r)
+    verifica('nome e versão do sistema', 'TUGADC ' + open('VERSAO').read().strip() in r); verifica('sem serviços a falhar', '.service' not in r.split('dpkg')[0].split('\nii')[0]); verifica('instalador retirado', 'calamares' not in r and 'live-boot' not in r)
     diz(m.cmd('cat /var/log/tugadc-instalacao.log | tail -60'))
     diz(m.cmd('journalctl -b -p err --no-pager | tail -25; cat /sys/kernel/mm/transparent_hugepage/enabled; id davidt; ls -la /boot /boot/efi/EFI 2>/dev/null'))
     r = comuns(m, 'instalado', 'davidt'); verifica('instalado: app de kernels em TUGADC Apps', re.search(r'TUGADC Apps/\s*org.tugadc.KernelInstaller', r)); verifica('instalado: sem Welcome Live nem instalador', 'WelcomeLive' not in r and 'tugadc-instalador' not in r)

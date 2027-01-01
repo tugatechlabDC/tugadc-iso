@@ -10,10 +10,10 @@ navigation: widget
 strings:
     productName: TUGADC
     shortProductName: TUGADC
-    version: "0.4"
-    shortVersion: "0.4"
-    versionedName: TUGADC 0.4
-    shortVersionedName: TUGADC 0.4
+    version: "@VERSAO@"
+    shortVersion: "@VERSAO@"
+    versionedName: TUGADC @VERSAO@
+    shortVersionedName: TUGADC @VERSAO@
     bootloaderEntryName: TUGADC
     productUrl: https://github.com/tugatechlabDC/tugadc-iso
     supportUrl: https://github.com/tugatechlabDC/tugadc-iso/issues

@@ -26,6 +26,13 @@ done
 apt-get -y autoremove --purge 2>&1 | tail -n 2
 rm -rf /usr/share/tugadc/instalador
 
+# a vigilancia dos discos XFS so se liga quando o sistema usa um
+if findmnt --fstab -t xfs >/dev/null 2>&1 && [ -e /usr/lib/systemd/system/xfs_healer_start.service ]; then
+    mkdir -p /etc/systemd/system-preset
+    echo 'enable xfs_healer_start.service' > /etc/systemd/system-preset/05-tugadc-xfs.preset
+    systemctl enable xfs_healer_start.service
+fi
+
 # primeiro ponto de restauro
 if tugadc-pontos suporta; then tugadc-pontos criar "Instalação inicial" || true; fi
 exit 0
